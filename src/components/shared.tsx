@@ -2,7 +2,8 @@ import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import type { ApplicationStatus } from "@/lib/types";
+import { Progress } from "@/components/ui/progress";
+import type { ApplicationStatus, ScoreBreakdown } from "@/lib/types";
 
 const STATUS_VARIANTS: Record<string, "default" | "secondary" | "success" | "warning" | "destructive" | "info"> = {
   APPLIED: "info",
@@ -155,6 +156,38 @@ export function StatCard({
     </div>
   );
   return href ? <Link href={href}>{inner}</Link> : inner;
+}
+
+const BREAKDOWN_LABELS: Record<keyof ScoreBreakdown, string> = {
+  requiredSkills: "Required skills",
+  preferredSkills: "Preferred skills",
+  experience: "Experience",
+  roleRelevance: "Role relevance",
+  projects: "Project evidence",
+};
+
+/** Explainable score breakdown with one bar per criterion. */
+export function ScoreBreakdownBars({ breakdown }: { breakdown: ScoreBreakdown }) {
+  return (
+    <div className="space-y-3">
+      {(Object.keys(BREAKDOWN_LABELS) as (keyof ScoreBreakdown)[]).map((key) => {
+        const c = breakdown[key];
+        const pct = c.max > 0 ? Math.round((c.score / c.max) * 100) : 0;
+        return (
+          <div key={key}>
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="font-medium">{BREAKDOWN_LABELS[key]}</span>
+              <span className="tabular-nums text-muted-foreground">
+                {c.score.toFixed(1)} / {c.max}
+              </span>
+            </div>
+            <Progress value={pct} className="mt-1 h-2" />
+            <p className="mt-1 text-xs text-muted-foreground">{c.detail}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export type { ApplicationStatus };
