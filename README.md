@@ -17,7 +17,7 @@ configured.
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 15.1.6 (App Router) + React 19 + TypeScript |
+| Framework | Next.js 15.1.12 (App Router) + React 19 + TypeScript |
 | Styling | Tailwind CSS v3, dark mode, responsive |
 | Database | Prisma 6 + SQLite (dev) — schema is Postgres-ready |
 | Validation | Zod (all API inputs + forms) |
@@ -228,6 +228,48 @@ With these set, `scoreApplication` blends the LLM's overall score 30 % into
 the deterministic 70 % (only when the LLM score is plausible), while the
 breakdown and evidence always remain rule-based and explainable. Without
 them, scoring is 100 % deterministic — no external API is ever required.
+
+## Deploying to Vercel
+
+> **Common pitfall:** uploading files via the GitHub web UI ("Add files via
+> upload") only commits the files you select. `prisma generate` (postinstall)
+> fails on Vercel when `prisma/schema.prisma` is missing from the repo. Push
+> the **full repo with git** instead. Also never commit `.env` — if it was
+> uploaded once, rotate `SESSION_SECRET` afterwards (it stays in git history).
+
+1. **Push the complete repo** (the local history is the complete, verified tree):
+   ```bash
+   git remote add origin https://github.com/<you>/Hirerank.git
+   # If the remote main was created via web upload (unrelated history):
+   git push --force-with-lease origin main
+   # Otherwise a normal `git push origin main` works. Use a PAT when prompted.
+   ```
+2. **Create the Vercel project** from that repo (framework preset: Next.js;
+   build command stays `npm run build`; `postinstall` runs `prisma generate`).
+3. **Set environment variables** in Vercel → Project → Settings → Environment
+   Variables (all environments):
+   - `DATABASE_URL` — **Postgres** URL (see below; SQLite does not work on
+     Vercel's serverless filesystem)
+   - `SESSION_SECRET` — `openssl rand -hex 32` (rotate if an old `.env` leaked)
+   - `SESSION_MAX_AGE` = `604800`, `MAX_RESUME_SIZE_MB` = `5`
+   - `RESUME_STORAGE_DIR` = `/tmp/resumes` (writable on Vercel; for durable
+     storage use Vercel Blob/S3 and adapt `src/lib/storage/files.ts`)
+   - optionally `OLLAMA_BASE_URL` / `OLLAMA_MODEL` (self-hosted Ollama only)
+4. **Database:** create a Postgres DB (Vercel Postgres / Neon / Supabase),
+   put its URL in `DATABASE_URL`, then run once locally or in CI:
+   `npx prisma migrate deploy` (migrations are committed under `prisma/migrations/`).
+5. **Redeploy.** The build should now pass: `prisma generate` finds
+   `prisma/schema.prisma`, and `next build` succeeds (all pages are
+   `force-dynamic`, so no DB is touched during the build).
+
+**Runtime note:** on Vercel each serverless invocation is stateless — keep all
+persistent state in Postgres and file storage outside the repo filesystem.
+
+**Known residual advisories** (only fixable via major upgrades, intentionally
+not applied): `next` 15.1.x transitive `postcss` (fix: Next 16) and `zod` 3.x
+GHSA-mrhx-c7xc-m3w5 memory-exhaustion on oversized collections (fix: zod 4;
+mitigated here because all Zod inputs are size-capped). Dev-only vitest 2.x
+advisories do not ship to production.
 
 ## Production checklist
 
