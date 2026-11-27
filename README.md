@@ -1,0 +1,251 @@
+# HireRank
+
+**AI-powered resume ranking and recruitment platform.** Candidates upload a
+resume (PDF/DOCX), get parsed automatically, and apply to jobs with one click.
+Recruiters (HR) manage jobs, see every applicant ranked by an **explainable,
+deterministic scoring engine**, move candidates through a pipeline, compare
+finalists side by side, and export data as CSV.
+
+HireRank works **with zero external AI API calls** — the ranking engine is a
+transparent rule-based scorer (0–100) that always shows its breakdown,
+matched/missing skills, and verbatim evidence snippets from the resume. A
+local [Ollama](https://ollama.com) model is *optional* and only used as a
+minor refinement blended with the rule-based score when explicitly
+configured.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 15.1.6 (App Router) + React 19 + TypeScript |
+| Styling | Tailwind CSS v3, dark mode, responsive |
+| Database | Prisma 6 + SQLite (dev) — schema is Postgres-ready |
+| Validation | Zod (all API inputs + forms) |
+| Auth | bcryptjs password hashes + HS256 JWT in httpOnly cookie (`jose`) |
+| Sessions | Edge middleware route protection + server-side guards |
+| Resume parsing | pdfjs-dist (PDF), mammoth (DOCX), custom heuristic parser |
+| Ranking | Custom deterministic rule-based engine (`rule-based-v1`), optional Ollama blend |
+| Charts | recharts |
+| Rate limiting | In-memory per-IP limiter on auth + upload routes |
+| Tests | Vitest (unit + integration against a dedicated SQLite test DB) |
+
+## Quick start
+
+Requires **Node.js ≥ 20** (developed on Node 22) and npm.
+
+```bash
+# 1. Install dependencies (also runs `prisma generate` via postinstall)
+npm install
+
+# 2. Configure environment
+cp .env.example .env
+#    then set at least DATABASE_URL and SESSION_SECRET:
+#    SESSION_SECRET="$(openssl rand -hex 32)"
+
+# 3. Create the database schema
+npm run db:migrate        # or: npm run db:push
+
+# 4. Seed demo data (2 companies, 2 HR users, 2 candidates, 5 jobs,
+#    real generated-PDF resumes, 4 scored applications)
+npm run db:seed
+
+# 5. Run the dev server
+npm run dev               # http://localhost:3000
+```
+
+### Demo accounts (after seeding)
+
+| Role | Email | Password |
+|---|---|---|
+| HR @ TechNova | `hr@technova.io` | `Password123` |
+| HR @ CloudPeak | `hr@cloudpeak.io` | `Password123` |
+| Candidate | `alice@example.com` | `Password123` |
+| Candidate | `bob@example.com` | `Password123` |
+
+Seeded applications (visible in HR pipeline / candidate dashboards):
+Alice → TechNova Backend Engineer **91.9 (SHORTLISTED)**, Alice → Frontend
+**43.9 (APPLIED)**, Bob → Frontend **88.3 (INTERVIEW)**, Bob → Backend
+**25.1 (REJECTED)**.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest: unit + integration tests |
+| `npm run db:migrate` | `prisma migrate dev` |
+| `npm run db:push` | `prisma db push` (no migration files) |
+| `npm run db:seed` | Seed demo data |
+| `npm run db:studio` | Prisma Studio GUI |
+
+## Features
+
+### Candidates
+- Register/login, profile (headline, summary, links, location, phone)
+- Resume upload (PDF/DOCX, ≤ 5 MB, magic-byte validated, stored under a
+  random server-side name) with automatic text extraction + parsing
+  (name, contact, skills, experience, education, projects; unknown fields
+  are reported, never guessed) and manual correction of parsed data
+- Browse & search published jobs (keyword, location, type, workplace,
+  experience level, salary, saved-only) with a live **match %** per job
+- One-click apply with cover letter + resume choice; auto-scored on submit
+- Application tracking with full score breakdown, evidence snippets, status
+  history, and withdraw
+- Save jobs, notifications center, settings: change password, export all
+  personal data (JSON), delete account
+
+### HR / recruiters (scoped to their own company)
+- Company profile; job CRUD (draft/publish/close), duplicate, delete drafts
+- Applicants table per job: sortable by score/date/name, status filter,
+  CSV export, multi-select (max 4) → **compare view**
+- Candidate detail: resume text, score breakdown + evidence, status changer
+  with notes, private notes, interview scheduling (auto-moves to INTERVIEW)
+  + feedback, manual re-score
+- **Pipeline board** (kanban: Applied → Under Review → Shortlisted →
+  Interview → Hired / Rejected / Withdrawn) with job filter
+- **Analytics** dashboard (7/30/90/365 days): totals, funnel, rates,
+  trend, per-job and per-status charts (recharts) + CSV export
+- Notifications, settings: password change, analytics CSV export, account
+  deletion
+
+### Scoring — explainable & fair
+- Deterministic rule-based engine, methodology version `rule-based-v1`:
+  - Required skills **40** · Preferred skills **20** · Experience **15** ·
+    Role relevance **20** (50 % keyword coverage = full marks) · Projects **5**
+  - Weights must sum to 100 (validated at startup; overridable via the
+    `RANKING_WEIGHTS` env var, e.g. `RANKING_WEIGHTS='{"requiredSkills":50,...}'`)
+- Every score ships with: per-component breakdown, matched/missing skills,
+  verbatim evidence snippets (±110 chars around the match, word-boundary
+  matched) marked `demonstrated` (action verb) or `mentioned`, and a
+  confidence level (HIGH/MEDIUM/LOW)
+- **Fairness:** the engine only reads resume *content* (skills, experience,
+  role relevance, projects). It never scores name, gender, age, photo,
+  address, nationality, or any other personal characteristic.
+- Optional Ollama: if `OLLAMA_BASE_URL` + `OLLAMA_MODEL` are set, a local LLM
+  assessment is blended 70 % rule-based / 30 % LLM, but only when the LLM
+  score is close to the deterministic one; the explainable breakdown and
+  evidence always come from the rule-based engine. Without Ollama the app is
+  fully functional.
+
+## Security notes
+
+- Passwords hashed with bcrypt; sessions are HS256 JWTs in `httpOnly`,
+  `SameSite=Lax` cookies (Secure in production); middleware (edge, jose only)
+  protects `/candidate/*` and `/hr/*` and redirects authed users away from
+  `/auth/*`; every server action re-checks authorization (HR data is always
+  scoped by `companyId`)
+- Auth + upload endpoints are rate-limited (10 req/min/IP)
+- Uploads validated by extension **and** magic bytes (`%PDF`, `PK\x03\x04` +
+  `word/` check for DOCX); client MIME type is ignored; size cap enforced;
+  files stored under UUID names with path-traversal guards
+- CSV export cells are sanitized against formula injection (`=`, `+`, `-`,
+  `@`, tab, CR get a `'` prefix)
+- Security headers (nosniff, X-Frame-Options: DENY, referrer policy) set in
+  middleware; audit log for sensitive actions
+- Login returns the same error for unknown email and wrong password (no user
+  enumeration)
+
+## API routes
+
+| Method & path | Auth | Purpose |
+|---|---|---|
+| `POST /api/auth/candidate/register` | public (rate-limited) | Create candidate account |
+| `POST /api/auth/candidate/login` | public (rate-limited) | Candidate login → session cookie |
+| `POST /api/auth/hr/register` | public (rate-limited) | Create HR account + company |
+| `POST /api/auth/hr/login` | public (rate-limited) | HR login → session cookie |
+| `POST /api/auth/logout` | any | Clear session cookie |
+| `POST /api/resumes/upload` | candidate | Multipart `file` → validate, store, extract, parse |
+| `GET /api/resumes/[id]/download` | owner / HR of applicant's job | Download original resume file |
+| `GET /api/candidate/export` | candidate | Export all personal data as JSON |
+| `GET /api/hr/jobs/[jobId]/applicants/export` | HR (own company) | Applicants + scores as CSV |
+| `GET /api/hr/analytics/export?days=N` | HR (own company) | Analytics summary as CSV |
+
+All other mutations go through server actions in `src/actions/`.
+
+## Project structure
+
+```
+src/
+  app/                  # App Router pages + API routes
+    (public)/           # landing, about, privacy, terms
+    auth/               # login/register (candidate + hr)
+    candidate/          # candidate area (protected)
+    hr/                 # recruiter area (protected, company-scoped)
+    api/                # REST endpoints (auth, resumes, exports)
+  actions/              # server actions (candidate, hr, notifications, account)
+  components/           # ui primitives, shared, candidate/, hr/, notifications/
+  lib/
+    auth/               # session (jose JWT), password (bcrypt), guards
+    db/                 # Prisma client singleton
+    security/           # rate-limit, csv sanitization
+    storage/            # upload validation + storage (traversal-safe)
+    validation/         # Zod schemas
+    types.ts            # domain types + status transition map
+    env.ts              # validated env access
+  services/
+    auth/               # register/login/changePassword
+    applications/       # submit, auto-score, status transitions, scoping
+    ranking/            # engine (pure), skills dictionary, ollama provider
+    resume/             # extraction (pdfjs/mammoth), parsing (heuristics)
+    analytics/          # HR analytics aggregation
+    notifications/      # notify helper
+    audit.ts            # audit log
+  middleware.ts         # edge route protection + security headers
+prisma/                 # schema.prisma, migrations, seed.ts
+tests/                  # vitest: unit + integration (own test.db)
+scripts/                # load-env helper, pdf extraction check
+storage/resumes/        # uploaded resume files (git-ignored)
+```
+
+## Testing
+
+```bash
+npm test
+```
+
+- **Unit** (`tests/unit/`): ranking engine (weights, evidence, fairness —
+  personal characteristics never affect the score), skill normalization,
+  CSV sanitization, upload validation, Zod schemas
+- **Integration** (`tests/integration/`, dedicated `prisma/test.db`):
+  auth (register/login/session/password), application lifecycle (submit →
+  auto-score → notify, duplicate/withdraw rules, cross-company FORBIDDEN,
+  transition validation), resume pipeline (real generated PDF → extract →
+  parse, storage traversal guards)
+- Test files run sequentially (`fileParallelism: false`) because they share
+  one SQLite file.
+
+## Optional: local LLM (Ollama)
+
+```bash
+# .env
+OLLAMA_BASE_URL="http://localhost:11434"
+OLLAMA_MODEL="llama3.2"
+```
+
+With these set, `scoreApplication` blends the LLM's overall score 30 % into
+the deterministic 70 % (only when the LLM score is plausible), while the
+breakdown and evidence always remain rule-based and explainable. Without
+them, scoring is 100 % deterministic — no external API is ever required.
+
+## Production checklist
+
+- [ ] Switch `DATABASE_URL` to PostgreSQL (schema needs no changes; Prisma
+      enums/lists were avoided for SQLite compatibility, so Postgres works
+      as-is) and run `prisma migrate deploy`
+- [ ] Set a strong `SESSION_SECRET` (`openssl rand -hex 32`); cookies are
+      automatically `Secure` when `NODE_ENV=production`
+- [ ] Serve behind HTTPS; keep the middleware security headers
+- [ ] Configure SMTP env vars if email notifications are needed (the app
+      works without them — notifications are in-app)
+- [ ] Back up the database and `storage/resumes/` regularly
+- [ ] Keep `RANKING_WEIGHTS` documented for your hiring policy; the
+      methodology version (`rule-based-v1`) is stored with every score for
+      auditability
+- [ ] Review rate-limit settings for your traffic (in-memory limiter is
+      per-instance; use Redis for multi-instance deployments)
+
+## License
+
+MIT
