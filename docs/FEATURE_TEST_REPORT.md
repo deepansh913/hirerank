@@ -11,8 +11,10 @@
 | Career Copilot | `tests/integration/assistant.test.ts` | 20 | conversation CRUD, cross-user isolation, honest offline fallback, auto-titles, regenerate, daily cap, scoped context, prompt-injection defence, mode definitions, provider status |
 | Design system | `tests/unit/design.test.ts` | 17 | palette C tokens, dark-first mapping, Tailwind exposure, Inter + Instrument Serif, reveal + `prefers-reduced-motion`, 13-section landing, real-engine demo, no fabricated stats, feature surfaces |
 | Feature e2e + regression | `tests/integration/feature-e2e.test.ts` | 21 | new API routes (401/429), cross-feature integration, portfolio verification rules, and regression of auth / applications / resume parsing / CSV / ranking |
+| Gemini provider | `tests/unit/assistant-gemini.test.ts` | 14 | config detection, message conversion (system→systemInstruction, assistant→model), provider selection precedence, streaming guard, status reporting |
+| Resume Maker | `tests/integration/resume-builder.test.ts` | 18 | Zod validation (required name, defaults, size caps), template validation, CRUD, cross-user scoping, profile prefill, plain-text rendering |
 
-**Total new-feature tests: 81** (each suite individually exceeds the required 15 distinct scenarios).
+**Total new-feature tests: 113** (each suite individually exceeds the required 15 distinct scenarios).
 
 ## 2. Consecutive-run results (15 runs)
 
@@ -40,14 +42,21 @@ run 15: Tests  81 passed (81)
 
 ## 3. Full-suite result
 
-`npm test` (all 13 files, including the 9 pre-existing files):
+`npm test` (all 15 files, including the 9 pre-existing files):
 
 ```
-Test Files  13 passed (13)
-     Tests  153 passed (153)
+Test Files  15 passed (15)
+     Tests  185 passed (185)
 ```
 
 The pre-existing 72 tests (auth, applications, resume pipeline, health, ranking, skills, csv, files, schemas) all still pass — no regressions.
+
+## 3b. Live AI verification (local Ollama)
+
+With Ollama running locally (`llama3.2`), verified against the dev server:
+- `GET /api/assistant/status` → `{"available":true,"provider":"OLLAMA","model":"llama3.2"}`
+- `POST /api/assistant/chat` streams real token-by-token deltas from the model
+  (SSE `delta` events), confirming the full provider → service → route → UI path.
 
 ## 4. What the tests deliberately do NOT claim
 

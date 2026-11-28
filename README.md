@@ -97,6 +97,12 @@ Alice → TechNova Backend Engineer **91.9 (SHORTLISTED)**, Alice → Frontend
   random server-side name) with automatic text extraction + parsing
   (name, contact, skills, experience, education, projects; unknown fields
   are reported, never guessed) and manual correction of parsed data
+- **Resume Maker** (`/candidate/resume-builder`) — build a resume from
+  scratch or prefilled from your profile: contact, summary, experience with
+  impact bullets, projects, education, skills, certifications; three
+  templates (Classic / Modern / Compact); live A4 preview; export to PDF via
+  the browser's print dialog (print CSS prints only the resume page);
+  copy-as-plain-text for pasting into application forms
 - Browse & search published jobs (keyword, location, type, workplace,
   experience level, salary, saved-only) with a live **match %** per job
 - One-click apply with cover letter + resume choice; auto-scored on submit
@@ -237,7 +243,8 @@ src/
     ranking/            # engine (pure), skills dictionary, ollama provider
     resume/             # extraction (pdfjs/mammoth), parsing (heuristics)
     roadmap/            # catalog (verified resources), skill-gap, generator, service
-    assistant/          # provider (Ollama), prompts, scoped context, service
+    assistant/          # providers (Ollama + Gemini), prompts, scoped context, service
+    resume-builder/     # Resume Maker: Zod-validated content, CRUD, prefill, text render
     portfolio/          # projects + GitHub verification (fetches repo metadata)
     analytics/          # HR analytics aggregation
     notifications/      # notify helper
@@ -265,26 +272,37 @@ npm test
   parse, storage traversal guards)
 - **Career ecosystem** (added 2026-11-28): roadmap engine + service (23
   tests), Career Copilot (20), design system (17), feature e2e + regression
-  (21) — 81 new tests, each suite run 15× consecutively with zero failures
+  (21), Gemini provider (14), Resume Maker (18) — 113 new tests, the four
+  original feature suites run 15× consecutively with zero failures
   (see `docs/FEATURE_TEST_REPORT.md`)
 - Test files run sequentially (`fileParallelism: false`) because they share
   one SQLite file.
 
-## Optional: local LLM (Ollama)
+## Optional: AI providers (local Ollama or Google Gemini)
+
+The Career Copilot picks its provider automatically: **Gemini** when
+`GEMINI_API_KEY` is set, otherwise **local Ollama**, otherwise the honest
+rule-based fallback.
 
 ```bash
-# .env
+# Option A — local Ollama (private, free, needs a GPU/large RAM for big models)
 OLLAMA_BASE_URL="http://localhost:11434"
 OLLAMA_MODEL="llama3.2"
+
+# Option B — Google Gemini (hosted; free tier at https://aistudio.google.com)
+GEMINI_API_KEY="AIza..."            # your key
+GEMINI_MODEL="gemini-2.0-flash"     # optional; this is the default
 ```
 
-With these set, `scoreApplication` blends the LLM's overall score 30 % into
-the deterministic 70 % (only when the LLM score is plausible), while the
-breakdown and evidence always remain rule-based and explainable. The same
-settings power the **Career Copilot** (`/candidate/assistant`); check
-availability any time at `GET /api/assistant/status`. Without them, scoring
-is 100 % deterministic and the copilot replies with clearly-labelled
-rule-based guidance — no external API is ever required.
+- With Ollama set, `scoreApplication` also blends the LLM's overall score
+  30 % into the deterministic 70 % (only when the LLM score is plausible);
+  the breakdown and evidence always remain rule-based and explainable.
+- With Gemini set, candidate context is sent to Google for processing — the
+  copilot UI states this explicitly next to every reply.
+- With neither, scoring is 100 % deterministic and the copilot replies with
+  clearly-labelled rule-based guidance. Check availability any time at
+  `GET /api/assistant/status` (returns the active provider + model, host
+  only — never credentials).
 
 ## Deploying to Vercel
 
