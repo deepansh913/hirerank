@@ -244,26 +244,54 @@ them, scoring is 100 % deterministic — no external API is ever required.
    git push --force-with-lease origin main
    # Otherwise a normal `git push origin main` works. Use a PAT when prompted.
    ```
-2. **Create the Vercel project** from that repo (framework preset: Next.js;
-   build command stays `npm run build`; `postinstall` runs `prisma generate`).
+2. **Create the Vercel project** from that repo (framework preset: Next.js).
+   Set the **Build Command** to `npm run build:vercel` — this generates the
+   Prisma client from `prisma/schema.postgres.prisma` (the repo's default
+   `prisma/schema.prisma` stays SQLite for local dev) and then runs
+   `next build`. `postinstall` (`prisma generate`) still succeeds because
+   `prisma/schema.prisma` is committed.
 3. **Set environment variables** in Vercel → Project → Settings → Environment
-   Variables (all environments):
-   - `DATABASE_URL` — **Postgres** URL (see below; SQLite does not work on
-     Vercel's serverless filesystem)
+   Variables (Production + Preview):
+   - `DATABASE_URL` — **Postgres** URL (SQLite does not work on Vercel's
+     read-only serverless filesystem)
    - `SESSION_SECRET` — `openssl rand -hex 32` (rotate if an old `.env` leaked)
    - `SESSION_MAX_AGE` = `604800`, `MAX_RESUME_SIZE_MB` = `5`
-   - `RESUME_STORAGE_DIR` = `/tmp/resumes` (writable on Vercel; for durable
-     storage use Vercel Blob/S3 and adapt `src/lib/storage/files.ts`)
+   - `RESUME_STORAGE_DIR` = `/tmp/resumes` (the only writable path on Vercel;
+     for durable storage use Vercel Blob/S3 and adapt `src/lib/storage/files.ts`)
    - optionally `OLLAMA_BASE_URL` / `OLLAMA_MODEL` (self-hosted Ollama only)
-4. **Database:** create a Postgres DB (Vercel Postgres / Neon / Supabase),
-   put its URL in `DATABASE_URL`, then run once locally or in CI:
-   `npx prisma migrate deploy` (migrations are committed under `prisma/migrations/`).
-5. **Redeploy.** The build should now pass: `prisma generate` finds
-   `prisma/schema.prisma`, and `next build` succeeds (all pages are
-   `force-dynamic`, so no DB is touched during the build).
+4. **Create the database and seed it** (run from your local machine, once):
+   ```bash
+   # 1. Create a Postgres DB (Vercel Postgres / Neon / Supabase) and copy its URL
+   export PG="postgresql://user:pass@host/db?sslmode=require"
+
+   # 2. Generate the Postgres client, push the schema, seed demo data
+   npx prisma generate --schema=prisma/schema.postgres.prisma
+   DATABASE_URL="$PG" npx prisma db push --schema=prisma/schema.postgres.prisma
+   DATABASE_URL="$PG" npm run db:seed        # demo accounts: see "Demo accounts"
+
+   # 3. Restore the local SQLite client for local development
+   npx prisma generate
+   ```
+   (`db push` is enough for demos; for audited history use
+   `prisma migrate dev --create-only --schema=prisma/schema.postgres.prisma`
+   + `migrate deploy`. The committed `prisma/migrations/` are SQLite-flavored
+   and must NOT be applied to Postgres.)
+5. **Redeploy**, then verify the deployment:
+   ```bash
+   curl https://<your-app>.vercel.app/api/health
+   # expect: {"ok":true, "env":{"DATABASE_URL":true,"SESSION_SECRET":true,...},
+   #          "db":{"ok":true,"users":4,"companies":2,"jobs":5,"applications":4}}
+   ```
+   `/api/health` is a public diagnostic endpoint — it returns only env-var
+   booleans and row counts, never secrets. If `db.ok` is false it tells you
+   why (missing `DATABASE_URL`, unreachable host, missing tables).
 
 **Runtime note:** on Vercel each serverless invocation is stateless — keep all
 persistent state in Postgres and file storage outside the repo filesystem.
+Resume files seeded from your local machine are written to your local
+`storage/resumes/`; on Vercel, candidates should upload resumes through the
+app (stored under `/tmp/resumes`, per-invocation). For durable file storage,
+use Vercel Blob/S3.
 
 **Known residual advisories** (only fixable via major upgrades, intentionally
 not applied): `next` 15.1.x transitive `postcss` (fix: Next 16) and `zod` 3.x
@@ -273,9 +301,10 @@ advisories do not ship to production.
 
 ## Production checklist
 
-- [ ] Switch `DATABASE_URL` to PostgreSQL (schema needs no changes; Prisma
-      enums/lists were avoided for SQLite compatibility, so Postgres works
-      as-is) and run `prisma migrate deploy`
+- [ ] For hosted/serverless deployments use Postgres via
+      `prisma/schema.postgres.prisma` (see "Deploying to Vercel") — the
+      committed SQLite migrations must not be applied to Postgres; use
+      `db push` or a fresh Postgres migration
 - [ ] Set a strong `SESSION_SECRET` (`openssl rand -hex 32`); cookies are
       automatically `Secure` when `NODE_ENV=production`
 - [ ] Serve behind HTTPS; keep the middleware security headers
