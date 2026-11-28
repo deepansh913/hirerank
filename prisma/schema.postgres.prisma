@@ -1,6 +1,6 @@
 // HireRank database schema
-// PostgreSQL variant used for hosted deployments (Vercel). See README "Deploying to Vercel".
-// Same models as schema.prisma. NOTE: Prisma does not support enum types on SQLite, so status/type fields are
+// PostgreSQL variant used for hosted deployments (Vercel). Same models as schema.prisma.
+// NOTE: Prisma does not support enum types on SQLite, so status/type fields are
 // stored as Strings and validated with Zod + TypeScript union types (see src/lib/types.ts).
 
 generator client {
@@ -79,6 +79,15 @@ model CandidateProfile {
   resumes      Resume[]
   applications Application[]
   savedJobs    SavedJob[]
+
+  // Career-ecosystem relations. NOTE: `skills` is taken by the Json column
+  // above, so the CandidateSkill relation is named `skillEntries`; likewise
+  // `projects` is a Json column, so the portfolio relation is `portfolioProjects`.
+  roadmaps         CareerRoadmap[]
+  skillEntries     CandidateSkill[]
+  conversations    ChatConversation[]
+  portfolioProjects CandidateProject[]
+  aiUsageLogs      AIUsageLog[]
 }
 
 model HRProfile {
@@ -150,6 +159,7 @@ model Job {
 
   applications Application[]
   savedBy      SavedJob[]
+  roadmaps     CareerRoadmap[]
 
   @@index([companyId])
   @@index([status])
@@ -277,4 +287,185 @@ model AuditLog {
 
   @@index([actorId])
   @@index([entityType, entityId])
+}
+
+// ── Career ecosystem (roadmaps, copilot, portfolio, AI usage) ──────────
+// Same String-not-enum rule as the rest of the schema: statuses are validated
+// with Zod + TS unions in src/lib/types.ts.
+
+model CareerRoadmap {
+  id          String   @id @default(cuid())
+  candidateId String
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId       String?
+  job         Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  seriesId String @default(cuid()) // groups versions of the same roadmap
+  version  Int    @default(1)
+
+  title      String
+  targetRole String
+  source     String @default("MANUAL") // MANUAL | JOB
+  status     String @default("ACTIVE") // ACTIVE | COMPLETED | ARCHIVED
+  summary    String?
+  gapAnalysis Json?   // SkillGapItem[] — snapshot at generation time
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  phases    RoadmapPhase[]
+  progress  RoadmapProgress[]
+  resources LearningResource[]
+
+  @@index([candidateId])
+  @@index([seriesId])
+  @@index([jobId])
+}
+
+model RoadmapPhase {
+  id          String        @id @default(cuid())
+  roadmapId   String
+  roadmap     CareerRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  order       Int
+  title       String
+  description String?
+  targetWeeks Int?
+  tasks       RoadmapTask[]
+
+  @@index([roadmapId])
+}
+
+model RoadmapTask {
+  id             String       @id @default(cuid())
+  phaseId        String
+  phase          RoadmapPhase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  key            String       // stable across roadmap versions — used to preserve progress on regeneration
+  order          Int
+  title          String
+  description    String?
+  kind           String       @default("LEARN") // LEARN | PRACTICE | PROJECT | ASSESSMENT | READ
+  status         String       @default("TODO") // TODO | IN_PROGRESS | DONE | SKIPPED
+  estimatedHours Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  resources      LearningResource[]
+
+  @@unique([phaseId, key])
+  @@index([phaseId])
+}
+
+model LearningResource {
+  id         String         @id @default(cuid())
+  roadmapId  String?
+  roadmap    CareerRoadmap? @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  taskId     String?
+  task       RoadmapTask?   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title      String
+  url        String
+  provider   String?
+  kind       String         @default("DOCS") // DOCS | GUIDE | COURSE | BOOK | TOOL | REPO | PAID
+  // verified = true ONLY when the URL was actually fetched and returned content.
+  verified   Boolean        @default(false)
+  verifiedAt DateTime?
+  createdAt  DateTime       @default(now())
+
+  @@index([roadmapId])
+  @@index([taskId])
+}
+
+model RoadmapProgress {
+  id          String        @id @default(cuid())
+  roadmapId   String
+  roadmap     CareerRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  taskKey     String
+  status      String // TODO | IN_PROGRESS | DONE | SKIPPED
+  completedAt DateTime?
+  notes       String?
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([roadmapId, taskKey])
+  @@index([roadmapId])
+}
+
+model CandidateSkill {
+  id          String           @id @default(cuid())
+  candidateId String
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  name        String // canonical (normalized) skill name
+  label       String // display label
+  status      String @default("NOT_EVIDENCED") // DEMONSTRATED | PARTIAL | NEEDS_IMPROVEMENT | NOT_EVIDENCED | OPTIONAL
+  source      String @default("MANUAL") // RESUME | JOB | ROADMAP | MANUAL
+  evidence    String?
+  jobId       String?
+  roadmapId   String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([candidateId, name])
+  @@index([candidateId])
+}
+
+model ChatConversation {
+  id          String           @id @default(cuid())
+  candidateId String
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  title       String           @default("New conversation")
+  mode        String           @default("MENTOR") // MENTOR | RESUME | INTERVIEW | TUTOR | JOB_MATCH | ROADMAP
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  messages    ChatMessage[]
+
+  @@index([candidateId, updatedAt])
+}
+
+model ChatMessage {
+  id             String          @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // USER | ASSISTANT | SYSTEM
+  content        String
+  mode           String?
+  provider       String? // "ollama" | "fallback"
+  promptTokens   Int?
+  completionTokens Int?
+  createdAt      DateTime        @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model CandidateProject {
+  id           String           @id @default(cuid())
+  candidateId  String
+  candidate    CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  repoUrl      String?
+  demoUrl      String?
+  techStack    Json             @default("[]") // string[]
+  source       String           @default("MANUAL") // MANUAL | GITHUB
+  // verified = true ONLY when repo metadata was actually fetched (e.g. GitHub API).
+  verified     Boolean          @default(false)
+  verifiedAt   DateTime?
+  stars        Int?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([candidateId])
+}
+
+model AIUsageLog {
+  id               String           @id @default(cuid())
+  candidateId      String
+  candidate        CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  feature          String // CHAT | ROADMAP | ...
+  mode             String?
+  model            String?
+  provider         String // OLLAMA | FALLBACK
+  promptTokens     Int?
+  completionTokens Int?
+  status           String // OK | FALLBACK | ERROR
+  latencyMs        Int?
+  createdAt        DateTime         @default(now())
+
+  @@index([candidateId, createdAt])
 }

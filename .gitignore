@@ -13,3 +13,5 @@ storage/resumes/*
 coverage/
 .DS_Store
 *.log
+.vercel
+.env.vercel-pull
