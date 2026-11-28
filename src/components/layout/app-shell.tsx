@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, User, FileText, Briefcase, Send, Bookmark, Bell, Settings,
-  Building2, PlusCircle, Users, Columns3, BarChart3, GitCompare, Map, Sparkles, type LucideIcon,
+  Building2, PlusCircle, Users, Columns3, BarChart3, GitCompare, Map, Sparkles, PenLine, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -22,6 +22,7 @@ const CANDIDATE_NAV: NavItem[] = [
   { href: "/candidate/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/candidate/profile", label: "Profile", icon: User },
   { href: "/candidate/resumes", label: "Resumes", icon: FileText },
+  { href: "/candidate/resume-builder", label: "Resume Maker", icon: PenLine },
   { href: "/candidate/jobs", label: "Find Jobs", icon: Briefcase },
   { href: "/candidate/roadmaps", label: "Roadmaps", icon: Map },
   { href: "/candidate/assistant", label: "Career Copilot", icon: Sparkles },

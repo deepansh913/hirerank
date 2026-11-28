@@ -88,6 +88,7 @@ model CandidateProfile {
   conversations    ChatConversation[]
   portfolioProjects CandidateProject[]
   aiUsageLogs      AIUsageLog[]
+  resumeDocuments  ResumeDocument[]
 }
 
 model HRProfile {
@@ -468,4 +469,20 @@ model AIUsageLog {
   createdAt        DateTime         @default(now())
 
   @@index([candidateId, createdAt])
+}
+
+// Resume Maker: structured resumes authored in-app, exported via the
+// browser's print-to-PDF. Content is validated with Zod (see
+// src/services/resume-builder/service.ts) before it is stored.
+model ResumeDocument {
+  id          String           @id @default(cuid())
+  candidateId String
+  candidate   CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  title       String           @default("Untitled resume")
+  template    String           @default("CLASSIC") // CLASSIC | MODERN | COMPACT
+  content     Json             // ResumeContent
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([candidateId])
 }

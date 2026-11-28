@@ -14,6 +14,7 @@ export async function resetDb() {
     prisma.careerRoadmap.deleteMany(),
     prisma.candidateSkill.deleteMany(),
     prisma.candidateProject.deleteMany(),
+    prisma.resumeDocument.deleteMany(),
     prisma.aIUsageLog.deleteMany(),
     prisma.applicationScore.deleteMany(),
     prisma.candidateNote.deleteMany(),

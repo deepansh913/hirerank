@@ -163,3 +163,26 @@
 .nice-scroll::-webkit-scrollbar-thumb {
   @apply bg-border rounded-full;
 }
+
+/* ── Print: Resume Maker export ─────────────────────────────────────────
+ * When printing from the resume editor, only the resume paper itself is
+ * printed (everything else is hidden). The browser's "Save as PDF" then
+ * produces a clean, white-page PDF. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-resume-print],
+  [data-resume-print] * {
+    visibility: visible;
+  }
+  [data-resume-print] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+}
