@@ -1,6 +1,6 @@
 // HireRank database schema
-// SQLite-backed for local development; designed to migrate to PostgreSQL later.
-// NOTE: Prisma does not support enum types on SQLite, so status/type fields are
+// PostgreSQL variant used for hosted deployments (Vercel). See README "Deploying to Vercel".
+// Same models as schema.prisma. NOTE: Prisma does not support enum types on SQLite, so status/type fields are
 // stored as Strings and validated with Zod + TypeScript union types (see src/lib/types.ts).
 
 generator client {
@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
