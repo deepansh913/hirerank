@@ -9,6 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SaveJobButton } from "@/components/candidate/save-job-button";
 import { ApplyDialog } from "@/components/candidate/apply-dialog";
+import { PrepareForJobButton } from "@/components/candidate/prepare-for-job-button";
+import { getJobReadiness } from "@/services/roadmap/service";
+import { gapStatusLabel } from "@/services/roadmap/skill-gap";
 import { formatDate, formatSalary, timeAgo } from "@/lib/utils";
 
 export const metadata = { title: "Job details" };
@@ -39,7 +42,7 @@ export default async function JobDetailPage({
   // Candidates may only view published jobs.
   if (!job || job.status !== "PUBLISHED") notFound();
 
-  const [saved, application, resumes] = await Promise.all([
+  const [saved, application, resumes, readiness] = await Promise.all([
     prisma.savedJob.findUnique({ where: { candidateId_jobId: { candidateId, jobId } } }),
     prisma.application.findUnique({
       where: { jobId_candidateId: { jobId, candidateId } },
@@ -50,6 +53,7 @@ export default async function JobDetailPage({
       orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
       select: { id: true, originalFilename: true, isDefault: true, parsingStatus: true },
     }),
+    getJobReadiness(candidateId, jobId),
   ]);
 
   const deadlinePassed = job.deadline ? new Date(job.deadline) < new Date() : false;
@@ -70,8 +74,11 @@ export default async function JobDetailPage({
         title={job.title}
         description={`${job.company.name}${job.department ? ` · ${job.department}` : ""}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SaveJobButton jobId={job.id} saved={Boolean(saved)} />
+            <div className="w-48">
+              <PrepareForJobButton jobId={job.id} existingRoadmapId={readiness.existingRoadmapId} />
+            </div>
             {application ? (
               <Button asChild variant="outline">
                 <Link href={`/candidate/applications/${application.id}`}>
@@ -165,6 +172,58 @@ export default async function JobDetailPage({
               <p className="text-xs text-muted-foreground">
                 Minimum experience: {job.minExperienceYears} year{job.minExperienceYears === 1 ? "" : "s"}
               </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Your readiness for this role</CardTitle>
+              <CardDescription>Computed live from your default resume and profile — applying is never gated on this.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {readiness.score ? (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Resume match score</p>
+                  <p className="mt-0.5 text-2xl font-semibold tabular-nums">
+                    {readiness.score.overallScore.toFixed(0)}<span className="text-sm text-muted-foreground">/100</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {readiness.score.matchedSkills.length} matched · {readiness.score.missingSkills.length} missing required skill{readiness.score.missingSkills.length === 1 ? "" : "s"} · confidence {readiness.score.confidence.toLowerCase()}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Upload a parsed resume to see your live match score for this job.
+                </p>
+              )}
+              {readiness.gap.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Skill readiness analysis</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {readiness.gap.map((g) => (
+                      <Badge
+                        key={g.skill}
+                        variant={
+                          g.status === "DEMONSTRATED" ? "success"
+                          : g.status === "PARTIAL" ? "info"
+                          : g.status === "NEEDS_IMPROVEMENT" ? "warning"
+                          : g.status === "NOT_EVIDENCED" ? "destructive"
+                          : "secondary"
+                        }
+                        title={g.related.length > 0 ? `Related to: ${g.related.join(", ")}` : undefined}
+                      >
+                        {g.skill}: {gapStatusLabel(g.status)}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="border-t border-border pt-3">
+                <PrepareForJobButton jobId={job.id} existingRoadmapId={readiness.existingRoadmapId} />
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  “Prepare for this job” builds a personalized roadmap from the gaps above. You can always apply right away — preparation is optional, never required.
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>

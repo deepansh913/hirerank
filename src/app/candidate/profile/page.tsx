@@ -2,6 +2,8 @@ import { prisma } from "@/lib/db/prisma";
 import { requireCandidateProfile } from "@/lib/auth/guards";
 import { PageHeader } from "@/components/shared";
 import { ProfileForm } from "@/components/candidate/profile-form";
+import { PortfolioSection } from "@/components/candidate/portfolio-section";
+import { listProjects } from "@/services/portfolio/service";
 import type {
   ProfileCertification,
   ProfileEducation,
@@ -21,6 +23,7 @@ export default async function CandidateProfilePage() {
   const { session, candidateId } = await requireCandidateProfile();
   const profile = await prisma.candidateProfile.findUniqueOrThrow({ where: { id: candidateId } });
   const user = await prisma.user.findUniqueOrThrow({ where: { id: session.userId } });
+  const projects = await listProjects(candidateId);
 
   const join = (v: unknown) => asArray<string>(v).join(", ");
 
@@ -30,7 +33,8 @@ export default async function CandidateProfilePage() {
         title="Your profile"
         description="This information powers job recommendations. Only you can see it — recruiters see it only when you apply."
       />
-      <ProfileForm
+      <div className="space-y-6">
+        <ProfileForm
         initial={{
           name: user.name,
           phone: profile.phone ?? "",
@@ -53,7 +57,9 @@ export default async function CandidateProfilePage() {
           languages: asArray<ProfileLanguage>(profile.languages),
           achievements: join(profile.achievements),
         }}
-      />
+        />
+        <PortfolioSection projects={projects} />
+      </div>
     </div>
   );
 }
