@@ -2,46 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * HireRank design system — "Graphite & Copper" (palette C, see docs/PRODUCT_RESEARCH.md §8).
+ * Dark-first premium theme. The app ships dark-only: both :root and .dark map to the
+ * same values so every existing component (which reads hsl(var(--…))) restyles at once.
+ *
+ * Palette: graphite #202329 · paper #F4F2ED · copper #B77B54 · sage #858C70 · slate #737B86
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --primary: 222 47% 11%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 72% 51%;
+    --background: 220 12% 14%;        /* graphite #202329 */
+    --foreground: 43 24% 94%;         /* paper #F4F2ED */
+    --card: 220 14% 17%;              /* surface ladder step 1 */
+    --card-foreground: 43 24% 94%;
+    --primary: 24 41% 52%;            /* copper #B77B54 */
+    --primary-foreground: 220 12% 14%;
+    --secondary: 220 10% 20%;         /* surface ladder step 2 */
+    --secondary-foreground: 43 24% 94%;
+    --muted: 220 10% 20%;
+    --muted-foreground: 215 9% 64%;   /* slate #737B86 lightened */
+    --accent: 24 30% 22%;             /* copper-tinted hover */
+    --accent-foreground: 43 24% 94%;
+    --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 222 47% 11%;
+    --border: 220 10% 24%;            /* hairline on dark */
+    --input: 220 10% 24%;
+    --ring: 24 41% 52%;               /* copper focus ring */
     --radius: 0.625rem;
+
+    /* Raw palette tokens for direct use (badges, charts, node colors) */
+    --graphite: #202329;
+    --paper: #f4f2ed;
+    --copper: #b77b54;
+    --sage: #858c70;
+    --slate: #737b86;
+    --surface-1: #262a32;
+    --surface-2: #2c313b;
+    --surface-3: #343a46;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 40% 9%;
-    --card-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 14%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 45%;
+    --background: 220 12% 14%;
+    --foreground: 43 24% 94%;
+    --card: 220 14% 17%;
+    --card-foreground: 43 24% 94%;
+    --primary: 24 41% 52%;
+    --primary-foreground: 220 12% 14%;
+    --secondary: 220 10% 20%;
+    --secondary-foreground: 43 24% 94%;
+    --muted: 220 10% 20%;
+    --muted-foreground: 215 9% 64%;
+    --accent: 24 30% 22%;
+    --accent-foreground: 43 24% 94%;
+    --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 210 40% 80%;
+    --border: 220 10% 24%;
+    --input: 220 10% 24%;
+    --ring: 24 41% 52%;
+    --radius: 0.625rem;
+
+    --graphite: #202329;
+    --paper: #f4f2ed;
+    --copper: #b77b54;
+    --sage: #858c70;
+    --slate: #737b86;
+    --surface-1: #262a32;
+    --surface-2: #2c313b;
+    --surface-3: #343a46;
   }
 }
 
@@ -53,11 +80,78 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
+  ::selection {
+    background: hsl(var(--primary) / 0.35);
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+/* ── Animation system (landing page reveals, node pulses) ─────────────── */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Scroll-reveal: elements start hidden and get .is-visible from an
+ * IntersectionObserver (see src/components/landing/use-reveal.ts). */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+/* Respect users who prefer reduced motion: no reveals, no pulses, no smooth scroll. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .animate-pulse-dot {
+    animation: none;
   }
 }
 
