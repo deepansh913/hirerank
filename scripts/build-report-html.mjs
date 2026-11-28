@@ -1,8 +1,13 @@
-// Convert docs/PROJECT-REPORT.md -> docs/PROJECT-REPORT.html (print-ready, ~40 pages via Ctrl+P)
+// Convert a Markdown report -> print-ready HTML (A4 print CSS; Ctrl+P or headless Chrome -> PDF)
+// Usage: node scripts/build-report-html.mjs [input.md] [output.html] [title]
 import { readFileSync, writeFileSync } from "node:fs";
 import { marked } from "marked";
 
-const md = readFileSync("docs/PROJECT-REPORT.md", "utf8");
+const input = process.argv[2] ?? "docs/PROJECT-REPORT.md";
+const output = process.argv[3] ?? input.replace(/\.md$/, ".html");
+const title = process.argv[4] ?? "HireRank — Project Report v1.0";
+
+const md = readFileSync(input, "utf8");
 const body = marked.parse(md, { gfm: true, breaks: false });
 
 const css = `
@@ -46,7 +51,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HireRank — Project Report v1.0</title>
+<title>${title}</title>
 <style>${css}</style>
 </head>
 <body>
@@ -54,5 +59,5 @@ ${body}
 </body>
 </html>`;
 
-writeFileSync("docs/PROJECT-REPORT.html", html);
-console.log("Wrote docs/PROJECT-REPORT.html,", html.length, "bytes");
+writeFileSync(output, html);
+console.log("Wrote", output, ",", html.length, "bytes");
