@@ -284,7 +284,46 @@ export type ChatMessageInput = {
 
 export type AssistantStatus = {
   available: boolean;
+  provider: "GEMINI" | "OLLAMA" | null;
   model: string | null;
   baseUrlHost: string | null; // host only — never leak credentials
   checkedAt: string;
+};
+
+// ── Resume Maker types ──────────────────────────────────────────────────
+
+export const RESUME_TEMPLATES = ["CLASSIC", "MODERN", "COMPACT"] as const;
+export type ResumeTemplate = (typeof RESUME_TEMPLATES)[number];
+
+export type ResumeLink = { label: string; url: string };
+export type ResumeExperience = {
+  role: string;
+  company: string;
+  location: string;
+  start: string;
+  end: string; // "" = Present
+  bullets: string[];
+};
+export type ResumeEducation = {
+  degree: string;
+  institution: string;
+  start: string;
+  end: string;
+  detail: string;
+};
+export type ResumeProject = { name: string; description: string; tech: string; url: string };
+export type ResumeCertification = { name: string; issuer: string; year: string };
+
+export type ResumeContent = {
+  fullName: string;
+  email: string;
+  phone: string;
+  location: string;
+  links: ResumeLink[];
+  summary: string;
+  experience: ResumeExperience[];
+  education: ResumeEducation[];
+  skills: string[];
+  projects: ResumeProject[];
+  certifications: ResumeCertification[];
 };

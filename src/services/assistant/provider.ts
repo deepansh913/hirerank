@@ -7,6 +7,7 @@
 
 import { env } from "@/lib/env";
 import type { AssistantStatus, ChatMessageInput } from "@/lib/types";
+import { checkGeminiStatus, geminiChatStream, geminiConfigured, geminiModel } from "./providers/gemini";
 
 export interface ProviderConfig {
   baseUrl: string | null;
@@ -40,7 +41,7 @@ export async function checkOllamaStatus(timeoutMs = 3000): Promise<AssistantStat
   const { baseUrl, model } = getProviderConfig();
   const checkedAt = new Date().toISOString();
   if (!baseUrl || !model) {
-    return { available: false, model: model ?? null, baseUrlHost: baseUrl ? baseUrlHost(baseUrl) : null, checkedAt };
+    return { available: false, provider: "OLLAMA", model: model ?? null, baseUrlHost: baseUrl ? baseUrlHost(baseUrl) : null, checkedAt };
   }
   try {
     const controller = new AbortController();
@@ -48,14 +49,62 @@ export async function checkOllamaStatus(timeoutMs = 3000): Promise<AssistantStat
     const res = await fetch(`${normalizeBaseUrl(baseUrl)}/api/tags`, { signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) {
-      return { available: false, model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
+      return { available: false, provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
     }
     const data = (await res.json()) as { models?: { name: string }[] };
     const available = Array.isArray(data.models) && data.models.some((m) => m.name === model || m.name.startsWith(`${model}:`));
-    return { available, model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
+    return { available, provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
   } catch {
-    return { available: false, model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
+    return { available: false, provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
   }
+}
+
+// ── Active provider selection ───────────────────────────────────────────
+// Gemini (hosted) wins when GEMINI_API_KEY is set; otherwise local Ollama.
+// Neither → the service uses its honest rule-based fallback.
+
+export type ActiveProvider =
+  | { kind: "GEMINI"; model: string }
+  | { kind: "OLLAMA"; model: string; baseUrl: string }
+  | null;
+
+export function getActiveProvider(): ActiveProvider {
+  if (geminiConfigured()) return { kind: "GEMINI", model: geminiModel() };
+  const { baseUrl, model } = getProviderConfig();
+  if (baseUrl && model) return { kind: "OLLAMA", model, baseUrl };
+  return null;
+}
+
+/** Availability of whichever provider is active (never throws). */
+export async function checkAssistantStatus(): Promise<AssistantStatus> {
+  const active = getActiveProvider();
+  const checkedAt = new Date().toISOString();
+  if (!active) {
+    return { available: false, provider: null, model: null, baseUrlHost: null, checkedAt };
+  }
+  if (active.kind === "GEMINI") {
+    const available = await checkGeminiStatus();
+    return { available, provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
+  }
+  return checkOllamaStatus(3000);
+}
+
+/** Stream from the active provider. Throws when none is configured. */
+export async function* streamFromActiveProvider(params: {
+  messages: ChatMessageInput[];
+  signal?: AbortSignal;
+}): AsyncGenerator<string, StreamResult, void> {
+  const active = getActiveProvider();
+  if (!active) throw new Error("No AI provider configured");
+  if (active.kind === "GEMINI") {
+    return yield* geminiChatStream({ messages: params.messages, signal: params.signal });
+  }
+  return yield* ollamaChatStream({
+    baseUrl: active.baseUrl,
+    model: active.model,
+    messages: params.messages,
+    signal: params.signal,
+  });
 }
 
 export interface StreamChatParams {

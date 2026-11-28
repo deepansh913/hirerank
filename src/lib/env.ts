@@ -25,5 +25,6 @@ export const env = {
   resumeStorageDir: () => optional("RESUME_STORAGE_DIR", "storage/resumes"),
   ollamaBaseUrl: () => process.env.OLLAMA_BASE_URL?.trim() || null,
   ollamaModel: () => process.env.OLLAMA_MODEL?.trim() || null,
+  geminiApiKey: () => process.env.GEMINI_API_KEY?.trim() || null,
   smtpConfigured: () => Boolean(process.env.SMTP_HOST),
 };

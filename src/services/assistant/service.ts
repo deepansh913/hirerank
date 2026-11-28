@@ -10,7 +10,7 @@ import type { ChatMessageInput, ChatMode } from "@/lib/types";
 import { CHAT_MODES } from "@/lib/types";
 import { buildCandidateContext } from "./context";
 import { MODE_PROMPTS, autoTitle, sanitizeUserMessage } from "./prompts";
-import { checkOllamaStatus, getProviderConfig, ollamaChatStream } from "./provider";
+import { checkAssistantStatus, streamFromActiveProvider } from "./provider";
 
 export class AssistantServiceError extends Error {
   code: "NOT_FOUND" | "FORBIDDEN" | "VALIDATION" | "RATE_LIMITED";
@@ -96,7 +96,7 @@ export async function assertWithinDailyCap(candidateId: string) {
 
 export type ChatTurnEvent =
   | { type: "delta"; text: string }
-  | { type: "done"; messageId: string; conversationId: string; provider: "OLLAMA" | "FALLBACK"; model: string | null; usage: { promptTokens: number | null; completionTokens: number | null } };
+  | { type: "done"; messageId: string; conversationId: string; provider: "GEMINI" | "OLLAMA" | "FALLBACK"; model: string | null; usage: { promptTokens: number | null; completionTokens: number | null } };
 
 export interface ChatTurnParams {
   candidateId: string;
@@ -109,7 +109,7 @@ export interface ChatTurnParams {
 
 interface TurnOutcome {
   full: string;
-  provider: "OLLAMA" | "FALLBACK";
+  provider: "GEMINI" | "OLLAMA" | "FALLBACK";
   model: string | null;
   promptTokens: number | null;
   completionTokens: number | null;
@@ -172,18 +172,17 @@ export async function* chatTurn(params: ChatTurnParams): AsyncGenerator<ChatTurn
   ];
 
   const startedAt = Date.now();
-  const { baseUrl, model } = getProviderConfig();
-  const status = await checkOllamaStatus(2500);
+  const status = await checkAssistantStatus();
 
-  // ── Try the real AI path (local Ollama) ───────────────────────────────
+  // ── Try the real AI path (Gemini or local Ollama) ─────────────────────
   let outcome: TurnOutcome | null = null;
-  if (status.available && baseUrl && model) {
+  if (status.available) {
     let full = "";
     let promptTokens: number | null = null;
     let completionTokens: number | null = null;
     let failed = false;
     try {
-      const stream = ollamaChatStream({ baseUrl, model, messages: modelMessages, signal });
+      const stream = streamFromActiveProvider({ messages: modelMessages, signal });
       let step = await stream.next();
       while (!step.done) {
         const delta = step.value;
@@ -201,8 +200,8 @@ export async function* chatTurn(params: ChatTurnParams): AsyncGenerator<ChatTurn
     if (!failed || full.length > 0 || aborted) {
       outcome = {
         full: full || (aborted ? "_Reply stopped by user._" : "_The AI connection dropped before a reply was completed._"),
-        provider: "OLLAMA",
-        model,
+        provider: status.provider === "GEMINI" ? "GEMINI" : "OLLAMA",
+        model: status.model,
         promptTokens,
         completionTokens,
         logStatus: failed && !aborted ? "ERROR" : "OK",
@@ -268,7 +267,7 @@ export function buildFallbackReply(mode: ChatMode, message: string, context: str
   const prompt = MODE_PROMPTS[mode];
   const contextSummary = context.length > 600 ? `${context.slice(0, 600)}…` : context;
   return [
-    `> ⚠️ **AI is offline right now** — no local Ollama instance answered (set \`OLLAMA_BASE_URL\` and \`OLLAMA_MODEL\` to enable it).`,
+    `> ⚠️ **AI is offline right now** — no AI provider answered (set \`GEMINI_API_KEY\`, or \`OLLAMA_BASE_URL\` + \`OLLAMA_MODEL\`, to enable one).`,
     `> This is **rule-based guidance**, not an AI reply. Your message was saved to this conversation.`,
     ``,
     `**Mode:** ${prompt.label} — ${prompt.description}`,
