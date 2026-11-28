@@ -113,6 +113,11 @@ function isDemonstrated(snippet: string | null): boolean {
   return ACTION_VERBS.some((v) => lower.includes(v));
 }
 
+/** Exported for the skill-gap analyzer: does this evidence snippet show an action verb? */
+export function snippetIsDemonstrated(snippet: string | null): boolean {
+  return isDemonstrated(snippet);
+}
+
 function significantTerms(text: string): string[] {
   const terms = new Set<string>();
   for (const raw of text.toLowerCase().split(/[^a-z0-9+#]+/)) {

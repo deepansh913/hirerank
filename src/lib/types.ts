@@ -198,3 +198,93 @@ export type ProfileLanguage = {
   language: string;
   proficiency: string;
 };
+
+// ── Career roadmap types ──────────────────────────────────────────────
+
+export const ROADMAP_SOURCES = ["MANUAL", "JOB"] as const;
+export type RoadmapSource = (typeof ROADMAP_SOURCES)[number];
+
+export const ROADMAP_STATUSES = ["ACTIVE", "COMPLETED", "ARCHIVED"] as const;
+export type RoadmapStatus = (typeof ROADMAP_STATUSES)[number];
+
+export const TASK_KINDS = ["LEARN", "PRACTICE", "PROJECT", "ASSESSMENT", "READ"] as const;
+export type TaskKind = (typeof TASK_KINDS)[number];
+
+export const TASK_STATUSES = ["TODO", "IN_PROGRESS", "DONE", "SKIPPED"] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const SKILL_GAP_STATUSES = [
+  "DEMONSTRATED",
+  "PARTIAL",
+  "NEEDS_IMPROVEMENT",
+  "NOT_EVIDENCED",
+  "OPTIONAL",
+] as const;
+export type SkillGapStatus = (typeof SKILL_GAP_STATUSES)[number];
+
+export type SkillGapItem = {
+  skill: string; // canonical skill name
+  required: boolean; // true = job-required, false = preferred (optional)
+  status: SkillGapStatus;
+  evidence: string | null; // verbatim resume snippet when available
+  related: string[]; // candidate skills in the same family (for PARTIAL)
+};
+
+export const RESOURCE_KINDS = ["DOCS", "GUIDE", "COURSE", "BOOK", "TOOL", "REPO", "PAID"] as const;
+export type ResourceKind = (typeof RESOURCE_KINDS)[number];
+
+export type CatalogResource = {
+  key: string;
+  title: string;
+  url: string;
+  provider: string;
+  kind: ResourceKind;
+  verified: true;
+  verifiedAt: string; // date the URL was actually fetched and returned content
+};
+
+export type GeneratedTask = {
+  key: string;
+  title: string;
+  description: string;
+  kind: TaskKind;
+  estimatedHours: number;
+  resourceKeys: string[];
+};
+
+export type GeneratedPhase = {
+  key: string;
+  title: string;
+  description: string;
+  targetWeeks: number;
+  tasks: GeneratedTask[];
+};
+
+export type GeneratedRoadmap = {
+  title: string;
+  targetRole: string;
+  summary: string;
+  phases: GeneratedPhase[];
+};
+
+export type RoleFamily = "backend" | "frontend" | "devops" | "data" | "mobile" | "generic";
+
+// ── Career Copilot (assistant) types ──────────────────────────────────
+
+export const CHAT_MODES = ["MENTOR", "RESUME", "INTERVIEW", "TUTOR", "JOB_MATCH", "ROADMAP"] as const;
+export type ChatMode = (typeof CHAT_MODES)[number];
+
+export const CHAT_ROLES = ["USER", "ASSISTANT", "SYSTEM"] as const;
+export type ChatRole = (typeof CHAT_ROLES)[number];
+
+export type ChatMessageInput = {
+  role: "user" | "assistant" | "system";
+  content: string;
+};
+
+export type AssistantStatus = {
+  available: boolean;
+  model: string | null;
+  baseUrlHost: string | null; // host only — never leak credentials
+  checkedAt: string;
+};
