@@ -11,6 +11,7 @@ import { hashPassword } from "../src/lib/auth/password";
 import { storeResumeFile } from "../src/lib/storage/files";
 import { parseResumeText } from "../src/services/resume/parsing/parse";
 import { submitApplication, scoreApplication, changeApplicationStatus } from "../src/services/applications/service";
+import { createRoadmapFromJob, updateTaskStatus } from "../src/services/roadmap/service";
 import type { ParsedResume } from "../src/lib/types";
 
 // ── Minimal valid single-page PDF generator (ASCII text only) ──────────
@@ -107,6 +108,16 @@ const DEMO_PASSWORD = "Password123"; // meets the password policy; demo only
 async function main() {
   console.log("[seed] Wiping existing data…");
   await prisma.$transaction([
+    prisma.chatMessage.deleteMany(),
+    prisma.chatConversation.deleteMany(),
+    prisma.learningResource.deleteMany(),
+    prisma.roadmapProgress.deleteMany(),
+    prisma.roadmapTask.deleteMany(),
+    prisma.roadmapPhase.deleteMany(),
+    prisma.careerRoadmap.deleteMany(),
+    prisma.candidateSkill.deleteMany(),
+    prisma.candidateProject.deleteMany(),
+    prisma.aIUsageLog.deleteMany(),
     prisma.applicationScore.deleteMany(),
     prisma.candidateNote.deleteMany(),
     prisma.applicationStatusHistory.deleteMany(),
@@ -486,6 +497,64 @@ async function main() {
       { candidateId: bobProfileId, jobId: jobBackend.id },
     ],
   });
+
+  console.log("[seed] Creating career-ecosystem demo data…");
+  // A roadmap generated from the Senior Backend Engineer job (real generator).
+  const roadmap = await createRoadmapFromJob(aliceProfileId, jobBackend.id);
+  // Mark the first two tasks done so the demo shows progress.
+  const firstTasks = await prisma.roadmapTask.findMany({
+    where: { phase: { roadmapId: roadmap.id } },
+    orderBy: [{ phase: { order: "asc" } }, { order: "asc" }],
+    take: 2,
+  });
+  for (const t of firstTasks) {
+    await updateTaskStatus(aliceProfileId, roadmap.id, t.key, "DONE");
+  }
+
+  // A portfolio project (unverified until the user clicks Verify, which really fetches GitHub).
+  await prisma.candidateProject.create({
+    data: {
+      candidateId: aliceProfileId,
+      title: "HireRank — open-source resume ranking tool",
+      description: "Explainable resume ranking with evidence snippets. Node.js, PostgreSQL, Docker.",
+      repoUrl: "https://github.com/donnemartin/system-design-primer",
+      techStack: ["TypeScript", "Node.js", "PostgreSQL", "Docker"],
+      source: "MANUAL",
+      verified: false,
+    },
+  });
+
+  // A Career Copilot conversation (offline fallback reply — honest, not fake AI).
+  const conversation = await prisma.chatConversation.create({
+    data: {
+      candidateId: aliceProfileId,
+      title: "Which of my applications looks strongest?",
+      mode: "JOB_MATCH",
+      messages: {
+        create: [
+          { role: "USER", content: "Which of my applications looks strongest and why?", mode: "JOB_MATCH" },
+          {
+            role: "ASSISTANT",
+            mode: "JOB_MATCH",
+            provider: "FALLBACK",
+            content:
+              "> ⚠️ **AI is offline right now** — this demo conversation shows the honest rule-based fallback.\n\nYour Senior Backend Engineer application is the strongest: 4 of 4 required skills are evidenced with action verbs in your resume (TypeScript, Node.js, PostgreSQL, Docker).",
+          },
+        ],
+      },
+    },
+  });
+  await prisma.aIUsageLog.create({
+    data: {
+      candidateId: aliceProfileId,
+      feature: "CHAT",
+      mode: "JOB_MATCH",
+      provider: "FALLBACK",
+      status: "FALLBACK",
+      latencyMs: 12,
+    },
+  });
+  void conversation;
 
   const scores = await prisma.applicationScore.findMany({
     include: { application: { include: { job: true, candidate: { include: { user: true } } } } },

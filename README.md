@@ -6,12 +6,18 @@ Recruiters (HR) manage jobs, see every applicant ranked by an **explainable,
 deterministic scoring engine**, move candidates through a pipeline, compare
 finalists side by side, and export data as CSV.
 
+On top of that, HireRank is a **career ecosystem**: personalized **career
+roadmaps** built from your skill gaps, a local-AI **Career Copilot** with six
+specialist modes, a **job readiness** analysis on every job page, and a
+**portfolio** with GitHub verification — all in a premium dark-first design.
+
 HireRank works **with zero external AI API calls** — the ranking engine is a
 transparent rule-based scorer (0–100) that always shows its breakdown,
 matched/missing skills, and verbatim evidence snippets from the resume. A
-local [Ollama](https://ollama.com) model is *optional* and only used as a
-minor refinement blended with the rule-based score when explicitly
-configured.
+local [Ollama](https://ollama.com) model is *optional*: it refines ranking
+slightly and powers the Career Copilot. When no model is configured, the
+copilot says so and gives honest rule-based guidance — it never pretends to
+be an AI.
 
 ## Tech stack
 
@@ -25,7 +31,9 @@ configured.
 | Sessions | Edge middleware route protection + server-side guards |
 | Resume parsing | pdfjs-dist (PDF), mammoth (DOCX), custom heuristic parser |
 | Ranking | Custom deterministic rule-based engine (`rule-based-v1`), optional Ollama blend |
+| Career AI | Local Ollama via provider interface (optional) + honest offline fallback |
 | Charts | recharts |
+| Markdown | react-markdown + remark-gfm (Career Copilot replies) |
 | Rate limiting | In-memory per-IP limiter on auth + upload routes |
 | Tests | Vitest (unit + integration against a dedicated SQLite test DB) |
 
@@ -46,7 +54,8 @@ cp .env.example .env
 npm run db:migrate        # or: npm run db:push
 
 # 4. Seed demo data (2 companies, 2 HR users, 2 candidates, 5 jobs,
-#    real generated-PDF resumes, 4 scored applications)
+#    real generated-PDF resumes, 4 scored applications, a career roadmap,
+#    a portfolio project and a Career Copilot conversation for Alice)
 npm run db:seed
 
 # 5. Run the dev server
@@ -129,6 +138,42 @@ Alice → TechNova Backend Engineer **91.9 (SHORTLISTED)**, Alice → Frontend
   evidence always come from the rule-based engine. Without Ollama the app is
   fully functional.
 
+### Career ecosystem
+
+- **Personalized career roadmaps** (`/candidate/roadmaps`) — pick a target
+  role, or open any job and choose **“Prepare for this job”**. The generator
+  analyses the job's required/preferred skills against your profile + resume
+  and produces phases with rich tasks (learn / practice / project /
+  assessment / reading), a gap-closing phase first, and **verified learning
+  resources** (every URL was fetched and confirmed live on 2026-11-28 — see
+  `docs/PRODUCT_RESEARCH.md` §9). Track progress per task; **regeneration
+  creates a new version and preserves completed progress** by stable task key.
+- **Skill-gap analysis** — every skill gets a status: `DEMONSTRATED`,
+  `PARTIAL`, `NEEDS_IMPROVEMENT`, `NOT_EVIDENCED`, or `OPTIONAL`, with the
+  resume evidence snippet that justifies it.
+- **Career Copilot** (`/candidate/assistant`) — six modes (Career Mentor,
+  Resume Expert, Interview Coach, Learning Tutor, Job Match Advisor, Roadmap
+  Guide) with streaming replies, stop / regenerate / copy, conversation
+  history grouped by date with auto-titles, and per-IP + per-user + daily
+  rate limits. Context is **scoped to your own data only**; user text is
+  treated as untrusted data (prompt-injection defence). With no local model
+  configured it replies with clearly-labelled rule-based guidance — never a
+  fake AI answer.
+- **Job readiness** — every job page shows your live resume match score, a
+  skill readiness analysis, and the “Prepare for this job” action. Applying is
+  **never gated** on any score or roadmap.
+- **Portfolio** (`/candidate/profile`) — add projects with GitHub links;
+  “Verify” actually fetches the repository from the GitHub API and only then
+  marks it verified (with its star count). Unfetchable links stay unverified.
+- **Premium design** — dark-first “Graphite & Copper” theme (palette tokens in
+  `src/app/globals.css`), Inter + Instrument Serif, scroll-reveal animations
+  that respect `prefers-reduced-motion`, and a landing page whose interactive
+  demo runs the **real** `rankResume` engine in the browser. No fabricated
+  logos, testimonials or statistics anywhere.
+
+Research behind these features: `docs/PRODUCT_RESEARCH.md`. Test evidence:
+`docs/FEATURE_TEST_REPORT.md`.
+
 ## Security notes
 
 - Passwords hashed with bcrypt; sessions are HS256 JWTs in `httpOnly`,
@@ -161,6 +206,8 @@ Alice → TechNova Backend Engineer **91.9 (SHORTLISTED)**, Alice → Frontend
 | `GET /api/candidate/export` | candidate | Export all personal data as JSON |
 | `GET /api/hr/jobs/[jobId]/applicants/export` | HR (own company) | Applicants + scores as CSV |
 | `GET /api/hr/analytics/export?days=N` | HR (own company) | Analytics summary as CSV |
+| `POST /api/assistant/chat` | candidate | Career Copilot turn (SSE stream: `delta` / `done` / `error` events) |
+| `GET /api/assistant/status` | candidate | Is the local AI (Ollama) reachable? (host only, never the full URL) |
 
 All other mutations go through server actions in `src/actions/`.
 
@@ -189,6 +236,9 @@ src/
     applications/       # submit, auto-score, status transitions, scoping
     ranking/            # engine (pure), skills dictionary, ollama provider
     resume/             # extraction (pdfjs/mammoth), parsing (heuristics)
+    roadmap/            # catalog (verified resources), skill-gap, generator, service
+    assistant/          # provider (Ollama), prompts, scoped context, service
+    portfolio/          # projects + GitHub verification (fetches repo metadata)
     analytics/          # HR analytics aggregation
     notifications/      # notify helper
     audit.ts            # audit log
@@ -213,6 +263,10 @@ npm test
   auto-score → notify, duplicate/withdraw rules, cross-company FORBIDDEN,
   transition validation), resume pipeline (real generated PDF → extract →
   parse, storage traversal guards)
+- **Career ecosystem** (added 2026-11-28): roadmap engine + service (23
+  tests), Career Copilot (20), design system (17), feature e2e + regression
+  (21) — 81 new tests, each suite run 15× consecutively with zero failures
+  (see `docs/FEATURE_TEST_REPORT.md`)
 - Test files run sequentially (`fileParallelism: false`) because they share
   one SQLite file.
 
@@ -226,8 +280,11 @@ OLLAMA_MODEL="llama3.2"
 
 With these set, `scoreApplication` blends the LLM's overall score 30 % into
 the deterministic 70 % (only when the LLM score is plausible), while the
-breakdown and evidence always remain rule-based and explainable. Without
-them, scoring is 100 % deterministic — no external API is ever required.
+breakdown and evidence always remain rule-based and explainable. The same
+settings power the **Career Copilot** (`/candidate/assistant`); check
+availability any time at `GET /api/assistant/status`. Without them, scoring
+is 100 % deterministic and the copilot replies with clearly-labelled
+rule-based guidance — no external API is ever required.
 
 ## Deploying to Vercel
 
