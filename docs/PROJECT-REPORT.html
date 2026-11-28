@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HireRank — Project Report v1.0</title>
+<style>
+:root { --ink:#1a2233; --muted:#5b6478; --accent:#2f5fe0; --line:#e3e7ef; --bg:#ffffff; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; color: var(--ink);
+       background: var(--bg); max-width: 820px; margin: 0 auto; padding: 48px 56px; line-height: 1.65; font-size: 15px; }
+h1 { font-size: 30px; border-bottom: 3px solid var(--accent); padding-bottom: 8px; margin-top: 40px; page-break-after: avoid; }
+h2 { font-size: 22px; color: var(--accent); margin-top: 32px; page-break-after: avoid; }
+h3 { font-size: 17px; margin-top: 24px; page-break-after: avoid; }
+p, li { margin: 8px 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.5px; page-break-inside: auto; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #f2f5fb; }
+tr { page-break-inside: avoid; }
+code { background: #f4f6fa; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 12.5px;
+       font-family: "Cascadia Code", Consolas, monospace; }
+pre { background: #10182b; color: #dbe6ff; padding: 14px 16px; border-radius: 8px; overflow-x: auto;
+      font-size: 12.5px; line-height: 1.5; page-break-inside: avoid; }
+pre code { background: none; border: none; color: inherit; padding: 0; }
+blockquote { border-left: 4px solid var(--accent); margin: 14px 0; padding: 6px 14px; color: var(--muted); background:#f7f9fd; }
+.cover-page { text-align: center; padding-top: 120px; }
+.cover-page h1 { border: none; font-size: 44px; margin-bottom: 6px; }
+.cover-page h2 { color: var(--ink); font-size: 22px; margin-top: 0; }
+.cover-page h3 { font-size: 18px; color: var(--muted); font-weight: 500; }
+.cover-page table { width: 70%; margin: 48px auto 0; }
+.page-break { page-break-before: always; }
+a { color: var(--accent); }
+hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+@media print {
+  body { max-width: none; padding: 0; font-size: 12.5px; }
+  @page { size: A4; margin: 18mm 16mm; }
+  h1 { page-break-before: always; } h1:first-of-type { page-break-before: avoid; }
+  .cover-page { padding-top: 60mm; }
+  a { color: var(--ink); text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<hr>
+<div class="cover-page">
+
+<h1>HireRank</h1>
+<h2>AI-Powered Resume Ranking &amp; Recruitment Platform</h2>
+<h3>Final Project Report</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Project title</strong></td>
+<td>HireRank — Explainable AI Resume Ranking &amp; Recruitment Platform</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>Full-stack web application (SaaS-style recruitment tool)</td>
+</tr>
+<tr>
+<td><strong>Author</strong></td>
+<td>Deepansh Asati</td>
+</tr>
+<tr>
+<td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr>
+<td><strong>Date</strong></td>
+<td>2026-11-28</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Completed, tested and deployed</td>
+</tr>
+<tr>
+<td><strong>Repository</strong></td>
+<td><code>/home/deepansh/hirerank</code> (git, 6 commits)</td>
+</tr>
+<tr>
+<td><strong>Live demo</strong></td>
+<td><code>https://hirerank-4.vercel.app</code></td>
+</tr>
+</tbody></table>
+</div>
+
+<div class="page-break"></div>
+
+<h2>Document Control</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Author</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0.1</td>
+<td>2026-11-27</td>
+<td>Deepansh Asati</td>
+<td>Initial build: auth, backend, candidate core pages</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-11-27</td>
+<td>Deepansh Asati</td>
+<td>Integration tests, README, production build verified</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-11-27</td>
+<td>Deepansh Asati</td>
+<td>Security upgrades (Next.js 15.1.12 for CVE-2025-66478, zod 3.25.76), Vercel deployment guide</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-11-27</td>
+<td>Deepansh Asati</td>
+<td><code>/api/health</code> diagnostic endpoint, PostgreSQL schema variant, tested Vercel deploy recipe</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2026-11-28</td>
+<td>Deepansh Asati</td>
+<td>This comprehensive project report</td>
+</tr>
+</tbody></table>
+<p><strong>How to read this report:</strong> every technical term is explained in plain language the first time it appears. Diagrams are drawn inline in a systematic (text-based) format so they render in any viewer. Code snippets are short and commented.</p>
+<div class="page-break"></div>
+
+<h2>Table of Contents</h2>
+<ol>
+<li>Executive Summary</li>
+<li>Introduction
+2.1 Background
+2.2 Problem Statement
+2.3 Objectives
+2.4 Scope of the Project
+2.5 Glossary of Terms</li>
+<li>Requirements Analysis
+3.1 Existing System vs Proposed System
+3.2 Feasibility Study
+3.3 Functional Requirements
+3.4 Non-Functional Requirements
+3.5 Actors and Use Cases</li>
+<li>System Design
+4.1 System Architecture (context, layered, component, deployment diagrams)
+4.2 Data Design (ER diagram + data dictionary for all 14 tables)
+4.3 Process Design (DFD Level 0 &amp; 1, sequence diagrams, state machine)</li>
+<li>UI/UX Design
+5.1 Design Principles
+5.2 Page Inventory and Navigation Map
+5.3 Wireframe Sketches</li>
+<li>Implementation
+6.1 Technology Stack
+6.2 Project Structure
+6.3 Module-by-Module Explanation (with code)
+6.4 The Ranking Engine — Deep Dive (methodology, weights, fairness)
+6.5 Resume Upload &amp; Parsing Pipeline</li>
+<li>Security</li>
+<li>Testing</li>
+<li>Deployment (Local + Vercel)</li>
+<li>Results and Screenshots of Verification</li>
+<li>Limitations and Future Work</li>
+<li>Conclusion</li>
+<li>References
+Appendix A — Full API route list
+Appendix B — Environment variables
+Appendix C — Demo accounts
+Appendix D — File inventory and line counts</li>
+</ol>
+<div class="page-break"></div>
+
+<h1>1. Executive Summary</h1>
+<p><strong>HireRank</strong> is a full-stack web platform that helps companies hire faster and helps candidates understand exactly how well they match a job. When a candidate applies, HireRank does not just store the application — it <strong>scores the resume against the job description</strong> and shows a transparent breakdown: which required skills matched, which are missing, and the exact lines of the resume that prove each match.</p>
+<p>The platform has two sides:</p>
+<ul>
+<li><strong>Candidates</strong> can browse jobs, see a live &quot;match %&quot; before applying, upload PDF/DOCX resumes (which are parsed automatically), apply in one click, and track every application with its score, evidence and status history.</li>
+<li><strong>HR / recruiters</strong> can post jobs, see every applicant ranked by score, filter and compare candidates, move them through a hiring pipeline, leave notes, and export reports as CSV.</li>
+</ul>
+<p>The scoring engine is <strong>explainable and fair by design</strong>: it is a deterministic, rule-based engine (<code>rule-based-v1</code>) that only looks at skills, experience, role-relevant keywords and project evidence. It never scores on name, photo, age, gender, nationality or any other personal characteristic. An optional local AI model (Ollama) can be plugged in, but the app works fully with <strong>zero external API dependencies</strong>.</p>
+<p><strong>Key numbers:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application code (<code>src/</code>)</td>
+<td>≈ 10,000 lines (TypeScript/TSX)</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>≈ 1,100 lines, 72 test cases, all passing</td>
+</tr>
+<tr>
+<td>Total incl. schema &amp; scripts</td>
+<td>≈ 12,500 lines</td>
+</tr>
+<tr>
+<td>Pages (routes)</td>
+<td>31</td>
+</tr>
+<tr>
+<td>API routes</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Reusable components</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Database tables (Prisma models)</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Git commits</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p><strong>Verification performed:</strong> TypeScript type-check clean, 72/72 automated tests pass, production build (<code>next build</code>) succeeds, and live HTTP smoke tests against the dev server confirmed auth redirects (307), rate limiting (429 on the 11th request), register/login/logout, resume upload → parse → COMPLETED, resume download permissions (200/401/403), all pages returning 200, CSV exports, and cross-company access blocked (404).</p>
+<div class="page-break"></div>
+
+<h1>2. Introduction</h1>
+<h2>2.1 Background</h2>
+<p>Hiring today is slow and opaque. Recruiters receive hundreds of resumes per opening and must read them manually. Candidates, on the other hand, rarely know <em>why</em> they were rejected — a job application usually disappears into a black box.</p>
+<p>At the same time, &quot;AI hiring tools&quot; often work as black boxes themselves: they give a score but cannot explain it, and some have been criticized for encoding bias. There is a need for a tool that is <strong>fast, transparent and fair</strong> — one that ranks resumes but always shows its work.</p>
+<p>HireRank was built to fill exactly this gap.</p>
+<h2>2.2 Problem Statement</h2>
+<ol>
+<li><strong>For recruiters:</strong> reviewing large numbers of resumes manually is slow and inconsistent; there is no quick, objective first-pass ranking.</li>
+<li><strong>For candidates:</strong> there is no feedback loop — applicants never learn which skills they are missing for a role.</li>
+<li><strong>For both:</strong> existing tools either hide their scoring logic or depend on paid external AI APIs, making them hard to trust, audit or run offline.</li>
+</ol>
+<h2>2.3 Objectives</h2>
+<ol>
+<li>Build a secure, role-based web platform where candidates apply and HR manages hiring.</li>
+<li>Automatically parse uploaded resumes (PDF/DOCX) into structured data.</li>
+<li>Score every application against the job with an <strong>explainable</strong> engine that shows matched/missing skills and evidence snippets.</li>
+<li>Make the score fair: base it only on job-relevant evidence, never on personal characteristics.</li>
+<li>Provide analytics, pipeline management and CSV exports for recruiters.</li>
+<li>Keep the whole system runnable with <strong>no paid external API</strong> (local, deterministic engine; optional Ollama).</li>
+<li>Make deployment easy (local dev + one-command Vercel deployment with a health check endpoint).</li>
+</ol>
+<h2>2.4 Scope of the Project</h2>
+<p><strong>In scope:</strong> candidate &amp; HR registration/login, job posting and browsing, resume upload/parse/correct, application submission with automatic scoring, score breakdown + evidence viewing, application status pipeline, notes, notifications, saved jobs, analytics with charts, CSV exports, company-scoped data isolation, rate limiting, audit logging, testing, deployment docs.</p>
+<p><strong>Out of scope (future work):</strong> video interviews, paid LLM integration by default, multi-language UI, mobile native apps, SSO/OAuth providers.</p>
+<h2>2.5 Glossary of Terms</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ATS</strong></td>
+<td>Applicant Tracking System — software recruiters use to manage hiring.</td>
+</tr>
+<tr>
+<td><strong>Resume parsing</strong></td>
+<td>Automatically reading a resume file and extracting structured fields (skills, experience, education…).</td>
+</tr>
+<tr>
+<td><strong>Explainable scoring</strong></td>
+<td>A score that comes with the reasons and evidence behind it.</td>
+</tr>
+<tr>
+<td><strong>JWT</strong></td>
+<td>JSON Web Token — a signed, tamper-proof token used to keep a user logged in.</td>
+</tr>
+<tr>
+<td><strong>Prisma</strong></td>
+<td>A database toolkit (ORM) that lets us define tables in a schema file and query them with typed TypeScript code.</td>
+</tr>
+<tr>
+<td><strong>Middleware</strong></td>
+<td>Code that runs before every request — used here to guard pages by role.</td>
+</tr>
+<tr>
+<td><strong>Rate limiting</strong></td>
+<td>Limiting how many requests one IP can make (stops brute-force attacks).</td>
+</tr>
+<tr>
+<td><strong>Magic bytes</strong></td>
+<td>The first bytes of a file that identify its real type (e.g. <code>%PDF</code>), used to verify uploads.</td>
+</tr>
+<tr>
+<td><strong>CSV</strong></td>
+<td>Comma-separated values — a plain-text spreadsheet format used for exports.</td>
+</tr>
+<tr>
+<td><strong>DFD / ER diagram</strong></td>
+<td>Data Flow Diagram / Entity-Relationship diagram — standard ways to draw how data moves and how tables relate.</td>
+</tr>
+</tbody></table>
+<hr>
+<div class="page-break"></div>
+
+<h1>3. Requirements Analysis</h1>
+<h2>3.1 Existing System vs Proposed System</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Existing way (manual / generic job boards)</th>
+<th>HireRank (proposed system)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Resume review</td>
+<td>Recruiter reads every resume by hand</td>
+<td>Engine pre-ranks applicants with an explainable score</td>
+</tr>
+<tr>
+<td>Candidate feedback</td>
+<td>None — applications vanish</td>
+<td>Candidate sees match %, matched/missing skills and evidence</td>
+</tr>
+<tr>
+<td>Resume handling</td>
+<td>Files stay as attachments</td>
+<td>PDF/DOCX parsed into structured, editable data</td>
+</tr>
+<tr>
+<td>Hiring pipeline</td>
+<td>Spreadsheets / email threads</td>
+<td>Kanban-style pipeline with status history and notes</td>
+</tr>
+<tr>
+<td>Data isolation</td>
+<td>N/A</td>
+<td>HR users can only see their own company&#39;s data (enforced in DB queries)</td>
+</tr>
+<tr>
+<td>Reporting</td>
+<td>Manual copy-paste</td>
+<td>One-click CSV exports (applicants, analytics, applications)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Paid ATS subscriptions</td>
+<td>Runs locally with zero external API cost</td>
+</tr>
+</tbody></table>
+<h2>3.2 Feasibility Study</h2>
+<p><strong>Technical feasibility — HIGH.</strong> Every component uses mature, well-documented open-source technology (Next.js, Prisma, SQLite/PostgreSQL). No exotic hardware or paid services are required. The scoring engine is pure TypeScript and runs anywhere.</p>
+<p><strong>Operational feasibility — HIGH.</strong> The app mirrors the real hiring workflow (post job → receive applications → review → shortlist → hire), so recruiters and candidates need no special training. Demo accounts and a seed script make evaluation immediate.</p>
+<p><strong>Economic feasibility — HIGH.</strong> All dependencies are free and open-source. Deployment options range from free local development to Vercel&#39;s free/hobby tier. The optional Ollama AI runs locally at no API cost.</p>
+<p><strong>Schedule feasibility — MET.</strong> The project was designed, built, tested, documented and deployed within the available time; each phase was committed to git separately (6 commits), so progress is auditable.</p>
+<h2>3.3 Functional Requirements</h2>
+<p>Functional requirements (FR) describe <strong>what the system must do</strong>. They are numbered for traceability.</p>
+<h3>Authentication &amp; accounts</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-01</td>
+<td>A visitor can register as a <strong>Candidate</strong> or as <strong>HR</strong> (separate forms), with validated name/email/password.</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>A registered user can log in and log out; the session is a signed JWT stored in an httpOnly cookie.</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>Passwords are never stored in plain text — only a bcrypt hash.</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>Auth endpoints are rate-limited per IP (stops password guessing).</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>Pages under <code>/candidate</code> require a CANDIDATE session; pages under <code>/hr</code> require an HR session; wrong role → redirect to the correct login.</td>
+</tr>
+</tbody></table>
+<h3>Candidate features</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-06</td>
+<td>Browse and search published jobs by keyword, location, employment type, workplace type, experience level and salary; saved-jobs-only filter.</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>See a live <strong>match %</strong> for each job based on the candidate&#39;s profile/resume.</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>Upload a resume (PDF or DOCX, ≤ 5 MB, type verified by magic bytes); the file is stored under a random server-side name.</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>The uploaded resume is automatically parsed into structured data (contact, skills, experience, education, projects); the candidate can review and correct it.</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Apply to a job in one click with a cover letter and a chosen resume; the application is <strong>automatically scored</strong> on submit.</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>Track all applications with full score breakdown, evidence snippets, status history; withdraw an application.</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>Save jobs for later; receive in-app notifications; export own applications as CSV.</td>
+</tr>
+</tbody></table>
+<h3>HR features</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-13</td>
+<td>Create/edit/publish/close jobs with requirements, skills, salary, location, openings and deadline.</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>See all applicants for a job, ranked by score, with filter/search/compare/shortlist.</td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>Change an application&#39;s status (APPLIED → UNDER_REVIEW → SHORTLISTED → INTERVIEW → HIRED/REJECTED); every change is recorded in a history table with actor and note.</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>Add private notes on a candidate; view the candidate&#39;s parsed resume and evidence.</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>Kanban-style pipeline board per job; analytics page with charts; CSV exports (applicants, analytics).</td>
+</tr>
+<tr>
+<td>FR-18</td>
+<td>All HR data is <strong>scoped to the HR user&#39;s own company</strong> — requesting another company&#39;s data returns 404.</td>
+</tr>
+</tbody></table>
+<h3>System features</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-19</td>
+<td>Every application gets an explainable score (breakdown + matched/missing skills + evidence + confidence).</td>
+</tr>
+<tr>
+<td>FR-20</td>
+<td>Audit log records important actions (logins, status changes, uploads…) with actor and timestamp.</td>
+</tr>
+<tr>
+<td>FR-21</td>
+<td>A public <code>GET /api/health</code> endpoint reports env/DB status (no secrets) for deployment checks.</td>
+</tr>
+</tbody></table>
+<h2>3.4 Non-Functional Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NFR-01</td>
+<td>Security</td>
+<td>httpOnly cookies, HS256-signed JWT, bcrypt password hashing, Zod validation on all inputs, rate limiting, file type/size checks, CSV-injection escaping.</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>Privacy / fairness</td>
+<td>Scoring never uses name, photo, age, gender, nationality or other personal characteristics — only job-relevant evidence.</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>Performance</td>
+<td>Pages are server-rendered; DB queries are indexed (companyId, status, createdAt, candidateId, jobId); resume files are streamed.</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>Reliability</td>
+<td>Type-check clean, 72/72 tests passing, production build verified, health endpoint for monitoring.</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>Usability</td>
+<td>Plain language UI, consistent design system (shadcn-style components + Tailwind), toasts for feedback, responsive layout, dark/light theme toggle.</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>Maintainability</td>
+<td>Layered architecture (app → actions → services → lib), strict TypeScript, README with setup/deploy docs, git history.</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>Portability</td>
+<td>Runs locally (SQLite) and on Vercel (PostgreSQL) via a separate schema file and <code>build:vercel</code> script.</td>
+</tr>
+</tbody></table>
+<h2>3.5 Actors and Use Cases</h2>
+<p><strong>Actors:</strong></p>
+<pre><code>                 ┌─────────────┐
+                 │   Visitor   │  (not logged in: browse public pages, register, log in)
+                 └──────┬──────┘
+                        │ registers / logs in
+              ┌─────────┴─────────┐
+              ▼                   ▼
+        ┌───────────┐       ┌───────────┐
+        │ Candidate │       │    HR     │  (recruiter, belongs to one Company)
+        └─────┬─────┘       └─────┬─────┘
+              │                   │ belongs to
+              │            ┌──────┴──────┐
+              │            │   Company   │
+              └────────────┴─────────────┘
+</code></pre>
+<p><strong>Use case diagram (systematic text form):</strong></p>
+<pre><code>┌──────────────────────────── HireRank ────────────────────────────┐
+│                                                                  │
+│  Visitor ── UC-01 Register ──┐                                  │
+│          ── UC-02 Log in ─────┼──► (becomes Candidate or HR)   │
+│                               │                                  │
+│  Candidate ── UC-03 Browse/search jobs                           │
+│            ── UC-04 View match %                                │
+│            ── UC-05 Upload &amp; parse resume                        │
+│            ── UC-06 Apply (auto-scored)                         │
+│            ── UC-07 Track applications / withdraw                │
+│            ── UC-08 Save jobs, notifications, CSV export         │
+│                                                                  │
+│  HR ── UC-09 Manage jobs (CRUD, publish/close)                   │
+│      ── UC-10 Review ranked applicants (filter/compare)         │
+│      ── UC-11 Change status (history recorded)                   │
+│      ── UC-12 Notes, pipeline board, analytics, CSV exports      │
+│                                                                  │
+│  System ── UC-13 Score application (explainable engine)          │
+│         ── UC-14 Write audit log                                │
+│         ── UC-15 Health check (/api/health)                     │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Use case descriptions (selected):</strong></p>
+<table>
+<thead>
+<tr>
+<th>UC</th>
+<th>Name</th>
+<th>Main flow</th>
+<th>Alternative flows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UC-02</td>
+<td>Log in</td>
+<td>Enter email+password → server verifies bcrypt hash → JWT cookie set → redirect to role dashboard</td>
+<td>Wrong credentials → 401; too many attempts → 429</td>
+</tr>
+<tr>
+<td>UC-06</td>
+<td>Apply</td>
+<td>Choose job + resume + cover letter → create Application → run scoring engine → store ApplicationScore → notify HR</td>
+<td>No resume uploaded → prompt upload; already applied → blocked (unique constraint)</td>
+</tr>
+<tr>
+<td>UC-10</td>
+<td>Review applicants</td>
+<td>Open job → applicants table sorted by score desc → filter/search/compare → open candidate detail</td>
+<td>Cross-company job → 404</td>
+</tr>
+<tr>
+<td>UC-13</td>
+<td>Score application</td>
+<td>Extract job requirements → match skills (normalized dictionary) → compute 5 weighted components → attach evidence snippets → confidence level → save</td>
+<td>Resume parse failed → score from raw text only, confidence LOW</td>
+</tr>
+</tbody></table>
+<hr>
+<div class="page-break"></div>
+
+<h1>4. System Design</h1>
+<h2>4.1 System Architecture</h2>
+<h3>4.1.1 Context Diagram (Level 0 — the system as a whole)</h3>
+<pre><code>                 ┌──────────────┐        ┌──────────────┐
+                 │  Candidate   │        │     HR       │
+                 └──────┬───────┘        └──────┬───────┘
+                        │  browse/apply             │  manage hiring
+                        │  upload resume            │  post jobs
+                        ▼                           ▼
+              ┌────────��──────────────────────────────────┐
+              │              HIRERANK  (system)           │
+              │   auth · jobs · resumes · scoring ·       │
+              │   pipeline · analytics · notifications    │
+              └───────────────┬───────────────────────────┘
+                              │ reads/writes
+              ┌───────────────┼───────────────┬────────────────┐
+              ▼               ▼               ▼                ▼
+        ┌──────────┐   ┌──────────┐   ┌───────────┐   ┌──────────────┐
+        │ Database │   │ File     │   │ Optional  │   │ (deployment) │
+        │(SQLite/  │   │ storage  │   │ Ollama    │   │  Vercel      │
+        │Postgres) │   │(resumes) │   │ local LLM │   │  / local dev │
+        └──────────┘   └──────────┘   └───────────┘   └──────────────┘
+</code></pre>
+<h3>4.1.2 Layered Architecture</h3>
+<pre><code>┌────────────────────────────────────────────────────────────┐
+│  PRESENTATION LAYER   src/app/**/page.tsx, src/components/** │  ← React UI (server + client components)
+├────────────────────────────────────────────────────────────┤
+│  ROUTING / GUARD      src/middleware.ts (JWT + role check)  │  ← every request passes here first
+│  API LAYER            src/app/api/**/route.ts (11 routes)  │  ← HTTP endpoints (auth, resumes, exports, health)
+│  SERVER ACTIONS       src/actions/*.ts                      │  ← form submissions from the UI
+├────────────────────────────────────────────────────────────┤
+│  BUSINESS LOGIC       src/services/** (auth, jobs,          │  ← the &quot;brain&quot;: ranking engine, parsing,
+│                       applications, analytics, audit…)      │    notifications, recommendations
+├────────────────────────────────────────────────────────────┤
+│  CROSS-CUTTING LIBS   src/lib/** (auth/session, password,   │  ← JWT sessions, bcrypt, Zod schemas,
+│                       validation, security/rate-limit,      │    rate limit, CSV escaping, file storage,
+│                       storage/files, types, utils)          │    shared types
+├────────────────────────────────────────────────────────────┤
+│  DATA LAYER           prisma/schema.prisma +               │  ← 14 models; SQLite locally,
+│                       src/lib/db/prisma.ts                 │    PostgreSQL on Vercel
+└────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Why this layering?</strong> Each layer only talks to the one below it. The UI never queries the database directly; business rules live in <code>services/</code> so they can be unit-tested without a browser; security helpers live in <code>lib/</code> so they are reused everywhere.</p>
+<h3>4.1.3 Component / Module Diagram</h3>
+<pre><code>                 ┌──────────────── UI (Next.js App Router) ────────────────┐
+                 │  (public) landing/about/privacy/terms · auth pages ·     │
+                 │  candidate/* (10 pages) · hr/* (13 pages) · components/  │
+                 └───────────────┬─────────────────────────────────────────┘
+                                 │ calls
+        ┌────────────────────────┼─────────────────────────────┐
+        ▼                        ▼                             ▼
+┌───────────────┐      ┌───────────────┐             ┌───────────────┐
+│ API routes    │      │ Server actions│             │ middleware    │
+│ (11 REST      │      │ (forms:       │             │ (JWT guard)   │
+│  endpoints)   │      │  account,     │             └───────────────┘
+└───────┬───────┘      │  candidate,   │
+        │              │  hr, notifs)  │
+        └──────────────┼───────────────┘
+                       ▼
+        ┌─────────────────────────────────────────────┐
+        │ SERVICES: auth · jobs+recommendations ·     │
+        │ applications · ranking/engine (+skills,    │
+        │ optional ollama provider) · resume         │
+        │ (extract→parse) · analytics · audit ·       │
+        │ notifications                               │
+        └───────────────────────┬─────────────────────┘
+                                ▼
+              ┌──────────────────────────────┐
+              │  Prisma Client  →  Database  │
+              │  + file storage (resumes)    │
+              └──────────────────────────────┘
+</code></pre>
+<h3>4.1.4 Deployment Diagram</h3>
+<pre><code>DEVELOPMENT (local)                          PRODUCTION (Vercel)
+┌──────────────────────┐                     ┌──────────────────────────┐
+│ Browser              │                     │ Browser                  │
+└──────────┬───────────┘                     └────────────┬─────────────┘
+           │ HTTPS localhost:3000                         │ HTTPS hirerank-4.vercel.app
+           ▼                                              ▼
+┌──────────────────────┐                     ┌──────────────────────────┐
+│ Next.js dev server   │                     │ Vercel edge → Next.js    │
+│  · SQLite dev.db     │                     │  · PostgreSQL (Neon/…)   │
+│  · resumes in ./storage│                    │  · resumes in /tmp/resumes│
+└──────────────────────┘                     │  · env vars in Vercel    │
+                                             │  · /api/health for checks│
+                                             └──────────────────────────┘
+</code></pre>
+<h2>4.2 Data Design</h2>
+<h3>4.2.1 ER Diagram (all 14 tables)</h3>
+<pre><code>┌────────────┐1     1┌──────────────────┐1      *┌───────────┐
+│   User     │◄───────┤ CandidateProfile │◄───────┤  Resume   │
+│ id (PK)    │        │ userId (UQ, FK)  │        │ candidateId│
+│ email (UQ) │        │ skills (JSON)    │        │ storagePath│
+│ passwordHash│       │ experience/edu/  │        │ parsedData │
+│ role       │        │ projects (JSON)  │        │ parsingStatus│
+└────┬───────┘        │ preferences(JSON)│        └─────┬─────┘
+     │1               └────────┬─────────┘              │*
+     │                         │1                         │
+     │      ┌──────────┐      │* ┌────────────┐ 1     *┌──┴──────────┐
+     └──────┤ HRProfile├──┐    └─┤ Application├◄───────┤ ApplicationScore│
+            │ userId(UQ)│ │      │ jobId (FK) │        │ applicationId(UQ)│
+            │ companyId │ │      │ candidateId│        │ overallScore │
+            └────┬──────┘ │      │ resumeId   │        │ breakdown(JSON)│
+                 │*       │      │ status     │◄──┐    │ matched/missing│
+┌────────────┐1  │  ┌────┴────┐ │ @@unique(jobId,│  │    │ evidence(JSON) │
+│  Company   │◄──┘  │   Job   │◄┘  candidateId)│  │    │ confidence     │
+│ name (UQ)  │      │ companyId│               │  │    └───────────────┘
+└────────────┘      │ status  │◄────────────┐   │  │  ┌──────────────────┐
+                    │ skills(JSON)        │   │  └──┤ ApplicationStatus│
+                    └────────┬────────────┘   │     │ History          │
+                             │*               │     └──────────────────┘
+                    ┌────────┴────────┐  ┌────┴────┐
+                    │ SavedJob        │  │ CandidateNote │
+                    │ @@unique(cand,  │  │ authorId    │
+                    │  job)           │  └─────────────┘
+                    └─────────────────┘
+
+┌────────────┐     ┌───────────┐     ┌────────────┐
+│ Notification│    │ Interview │     │  AuditLog  │
+│ userId (FK) │    │ applicationId│   │ actorId(FK)│
+│ read        │    │ scheduledAt│    │ action     │
+└────────────┘     │ status    │     │ entityType │
+                   └───────────┘     └────────────┘
+</code></pre>
+<p><em>(PK = primary key, UQ = unique, FK = foreign key. <code>1 ── *</code> means one-to-many.)</em></p>
+<h3>4.2.2 Data Dictionary (table by table)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Table</th>
+<th>Purpose</th>
+<th>Key fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>User</strong></td>
+<td>Login account for both roles</td>
+<td><code>email</code> unique, <code>passwordHash</code>, <code>role</code> (&quot;CANDIDATE&quot;/&quot;HR&quot;)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Company</strong></td>
+<td>The hiring organization</td>
+<td><code>name</code> unique, profile fields (website, industry, size…)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>CandidateProfile</strong></td>
+<td>Candidate&#39;s rich profile</td>
+<td>JSON arrays: skills, experience, education, projects, certifications, languages, achievements + job preferences</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>HRProfile</strong></td>
+<td>Links an HR user to their company</td>
+<td><code>userId</code> unique, <code>companyId</code> FK</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Resume</strong></td>
+<td>An uploaded resume file</td>
+<td><code>storagePath</code> (never exposed publicly), <code>fileType</code>, <code>extractedText</code>, <code>parsedData</code>, <code>parsingStatus</code> (PENDING/COMPLETED/FAILED), <code>isDefault</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Job</strong></td>
+<td>A job posting</td>
+<td>title, description, required/preferred skills (JSON), employmentType, workplaceType, experienceLevel, salary range, <code>status</code> (DRAFT/PUBLISHED/CLOSED), indexes on companyId/status/createdAt</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Application</strong></td>
+<td>A candidate&#39;s application to a job</td>
+<td><code>@@unique(jobId, candidateId)</code> — one application per job; <code>status</code> (7 values); FKs to job, candidate, resume</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>ApplicationScore</strong></td>
+<td>The explainable score of one application</td>
+<td><code>overallScore</code>, <code>breakdown</code> (JSON), matched/missing skills, <code>evidence</code>, <code>confidence</code> (HIGH/MEDIUM/LOW), <code>method</code>, <code>methodologyVersion</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>CandidateNote</strong></td>
+<td>HR note on an application</td>
+<td>content, authorId</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>SavedJob</strong></td>
+<td>Candidate&#39;s bookmarked job</td>
+<td><code>@@unique(candidateId, jobId)</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Notification</strong></td>
+<td>In-app notification</td>
+<td>type (INFO/APPLICATION/STATUS/JOB/SYSTEM), <code>read</code> flag, optional link</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>ApplicationStatusHistory</strong></td>
+<td>Audit trail of status changes</td>
+<td>previousStatus, newStatus, changedById, note</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>Interview</strong></td>
+<td>Scheduled interview</td>
+<td>scheduledAt, locationOrLink, feedback, status (SCHEDULED/COMPLETED/CANCELLED)</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>AuditLog</strong></td>
+<td>System-wide action log</td>
+<td>actorId, action, entityType/entityId, metadata JSON</td>
+</tr>
+</tbody></table>
+<p><strong>Design notes:</strong> SQLite has no enum or list types, so status/type fields are Strings validated by Zod + TypeScript unions, and lists are stored as JSON. Cascade deletes keep the DB clean (deleting a candidate removes their resumes/applications). The same models are reused for PostgreSQL on Vercel via <code>prisma/schema.postgres.prisma</code>.</p>
+<h2>4.3 Process Design</h2>
+<h3>4.3.1 DFD Level 0 (context flow)</h3>
+<pre><code>        Candidate ──(credentials, resume, application)──► ┌─────────┐
+                                                         │ HireRank│──► Database
+        HR ──(job posting, status changes, notes)──────► │ system  │──► File storage
+                                                         └────┬────┘
+                                                              │ (score, status, notifications)
+                                                              ▼
+                                                        Candidate / HR
+</code></pre>
+<h3>4.3.2 DFD Level 1 (main processes)</h3>
+<pre><code> Candidate ──►(1.0 Authenticate)──► validates vs User table ──► session cookie
+ Candidate ──►(2.0 Manage resumes)──► 2.1 store file ──► File storage
+                                   └──► 2.2 extract text ─► 2.3 parse ──► Resume.parsedData
+ Candidate ──►(3.0 Apply)──────────► 3.1 create Application ──┐
+                                   └──► 3.2 score (engine) ──┴──► ApplicationScore
+ HR ────────►(4.0 Manage jobs)─────► Job table
+ HR ────────►(5.0 Review &amp; rank)───► reads Application+Score ──► ranked list
+ HR ────────►(6.0 Pipeline &amp; notes)► status history, notes, notifications
+ All ───────►(7.0 Audit)───────────► AuditLog
+</code></pre>
+<h3>4.3.3 Sequence Diagram — Login</h3>
+<pre><code>Browser          API route            services/auth         DB            session lib
+  │  POST /api/auth/candidate/login  │                    │              │
+  │──────────────────────────────────►│                    │              │
+  │                                   │── find user by email ─►│              │
+  │                                   │◄───────────────────────│              │
+  │                                   │── bcrypt.compare(password, hash)         │
+  │                                   │── sign JWT (HS256, SESSION_SECRET) ─────►│
+  │◄── 200 + Set-Cookie: hirerank_session (httpOnly) ────────│              │
+</code></pre>
+<h3>4.3.4 Sequence Diagram — Apply &amp; auto-score</h3>
+<pre><code>Candidate UI      actions/candidate      services/applications     ranking/engine      DB
+     │  click &quot;Apply&quot; │                     │                       │              │
+     │───────────────►│                     │                       │              │
+     │                │── create Application (status=APPLIED) ─────────────────►│
+     │                │── rankResume(resumeText, parsed, job) ─────────────────►│
+     │                │◄── overallScore + breakdown + evidence ─────────────────│
+     │                │── save ApplicationScore ────────────────────────────────►│
+     │                │── notify HR users ─────────────────────────────────────►│
+     │◄── application page with score breakdown ─│                       │              │
+</code></pre>
+<h3>4.3.5 Sequence Diagram — Resume upload &amp; parse</h3>
+<pre><code>UI   upload route   storage/files   extraction (pdfjs/mammoth)   parser        DB
+ │  multipart file   │               │                            │            │
+ │──────────────────►│               │                            │            │
+ │                   │── magic-byte + size check (≤5MB, pdf/docx)         │            │
+ │                   │── store under random name in RESUME_STORAGE_DIR ──►│            │
+ │                   │── extract text (pdfjs-dist / mammoth) ─────────────►│            │
+ │                   │── parseResumeText(text) ───────────────────────────►│            │
+ │                   │── save Resume row: status PENDING→COMPLETED, parsedData JSON ─►│
+ │◄── resume list with parsed preview ─│                            │            │
+</code></pre>
+<h3>4.3.6 State Machine — Application lifecycle</h3>
+<pre><code>                 apply
+   ┌──────┐ ─────────────► ┌──────────┐
+   │ (new)│                │ APPLIED  │◄────────────────┐
+   └──────┘                └────┬─────┘                 │
+                                │ HR moves to review      │ withdraw
+                                ▼                         │
+                          ┌──────────────┐               │
+                          │ UNDER_REVIEW │               │
+                          └────┬─────────┘               │
+                               │ shortlist               │
+                               ▼                         │
+                         ┌────────────┐                │
+                         │SHORTLISTED │────────────────┘
+                         └────┬───────┘   withdraw (allowed until INTERVIEW)
+                              │ schedule interview
+                              ▼
+                        ┌──────────┐      hire      ┌────────┐
+                        │INTERVIEW │───────────────►│ HIRED  │ (terminal)
+                        └────┬─────┘                └────────┘
+                             │ reject
+                             ▼
+                        ┌──────────┐   withdraw     ┌───────────┐
+                        │ REJECTED │◄───────────────│ WITHDRAWN │ (terminal)
+                        └──────────┘                └───────────┘
+</code></pre>
+<p>Every arrow is recorded in <code>ApplicationStatusHistory</code> with the actor and an optional note. WITHDRAWN applications are retained (audit policy) and cannot be resubmitted for the same job (enforced by the <code>@@unique([jobId, candidateId])</code> constraint).</p>
+<hr>
+<div class="page-break"></div>
+
+<h1>5. UI/UX Design</h1>
+<h2>5.1 Design Principles</h2>
+<ol>
+<li><strong>Clarity first</strong> — every screen answers one question (&quot;what do I do next?&quot;) and shows it above the fold.</li>
+<li><strong>Consistent design system</strong> — a small set of reusable components (Button, Card, Input, Select, Badge, Progress, Table-like lists…) styled with Tailwind CSS utility classes, so every page looks and behaves the same.</li>
+<li><strong>Feedback everywhere</strong> — actions show toast notifications (via <code>sonner</code>), loading states use skeletons, and forms show inline validation errors from Zod schemas.</li>
+<li><strong>Role-based shells</strong> — candidates and HR each get their own sidebar/top navigation (<code>app-shell.tsx</code>) so nobody sees irrelevant links.</li>
+<li><strong>Theme support</strong> — light/dark mode toggle (<code>theme-provider.tsx</code> + <code>theme-toggle.tsx</code>).</li>
+<li><strong>Mobile-friendly</strong> — responsive Tailwind layout (grid/flex collapse on small screens).</li>
+</ol>
+<h2>5.2 Page Inventory and Navigation Map</h2>
+<pre><code>PUBLIC (no login)
+  /                     landing page (hero, features, CTA)
+  /about  /privacy  /terms
+  /auth/candidate/login · /auth/candidate/register
+  /auth/hr/login      · /auth/hr/register
+
+CANDIDATE (login required, role=CANDIDATE)          nav: Dashboard · Jobs · Applications · Resumes · Saved · Notifications · Profile · Settings
+  /candidate/dashboard          overview: match stats, recent applications, notifications
+  /candidate/jobs               searchable job list with live match % per job
+  /candidate/jobs/[jobId]       job detail + &quot;Apply&quot; dialog (resume picker + cover letter)
+  /candidate/applications       my applications table (status, score, date) + CSV export
+  /candidate/applications/[id]  score breakdown bars, evidence snippets, status history, withdraw
+  /candidate/resumes            upload (drag &amp; drop), parsed preview, corrections, set default
+  /candidate/saved-jobs         bookmarked jobs
+  /candidate/profile            edit parsed profile (skills, experience, education, projects…)
+  /candidate/notifications      in-app inbox
+  /candidate/settings           account settings
+
+HR (login required, role=HR, company-scoped)         nav: Dashboard · Jobs · Pipeline · Analytics · Company · Notifications · Settings
+  /hr/dashboard                 KPIs: open jobs, applicants, avg score, hires
+  /hr/jobs · /hr/jobs/new · /hr/jobs/[jobId] · /hr/jobs/[jobId]/edit
+  /hr/jobs/[jobId]/applicants   ranked applicants table (filter/search/compare/shortlist) + CSV export
+  /hr/candidates/[applicationId] candidate detail: parsed resume, evidence, notes, status actions
+  /hr/pipeline                  kanban board of applications by status
+  /hr/compare                   side-by-side candidate comparison
+  /hr/analytics                 charts (recharts): applications over time, score distribution, status funnel + CSV export
+  /hr/company                   company profile form
+  /hr/notifications · /hr/settings
+</code></pre>
+<h2>5.3 Wireframe Sketches (text form)</h2>
+<p><strong>Candidate job list:</strong></p>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│ [🔍 search………] [type ▾] [workplace ▾] [level ▾]    │
+├─────────────────────────────────────────────────────┤
+│ Senior Frontend Engineer        Technova   REMOTE   │
+│ Match ██████████████░░ 82%      $120k–150k  [Apply] │
+├─────────────────────────────────────────────────────┤
+│ Backend Engineer                CloudPeak  HYBRID  │
+│ Match ██████████░░░░░░ 64%      $110k–140k  [Apply] │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Application detail (score breakdown):</strong></p>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│ Application #42 — Senior Frontend Engineer          │
+│ Overall score  82 / 100   Confidence: HIGH          │
+│ Required skills   ████████████████░░  35/40         │
+│ Preferred skills  ██████████░░░░░░  14/20          │
+│ Experience        ██████████████░░░  12/15         │
+│ Role relevance    ████████████████░  18/20         │
+│ Projects          ██████████░░░░░░░   4/5          │
+│ Matched: TypeScript, React, Node.js …               │
+│ Missing: GraphQL                                    │
+│ Evidence: “Built React dashboard …” (resume line 12)│
+│ Status: SHORTLISTED   [Withdraw]                    │
+└─────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>HR applicants table:</strong></p>
+<pre><code>┌─────────────────────────────────────────────────────┐
+│ Applicants (24)  [search] [status ▾] [min score]   │
+│ [Export CSV]                                        │
+├──────┬───────────┬───────┬────────────┬───────────┤
+│ ☑    │ Name      │ Score │ Status     │ Actions   │
+├──────┼───────────┼───────┼────────────┼───────────┤
+│ ☑    │ Alice A.  │  92   │ SHORTLISTED│ [view]…   │
+│ ☐    │ Bob B.    │  74   │ UNDER_REVIEW│[view]…   │
+└──────┴───────────┴───────┴────────────┴───────────┘
+</code></pre>
+<p><strong>Pipeline board:</strong></p>
+<pre><code>┌──────────┬────────────┬────────────┬─────────┬────────┐
+│ APPLIED  │UNDER_REVIEW│ SHORTLISTED│INTERVIEW│ HIRED  │
+│ ┌──────┐ │ ┌──────┐   │ ┌──────┐   │ ┌─────┐ │ ┌────┐ │
+│ │ Bob  │ │ │ …    │   │ │ Alice│   │ │ …   │ │ │ …  │ │
+│ │ 74   │ │ │      │   │ │ 92   │   │ │     │ │ │    │ │
+│ └──────┘ │ └──────┘   │ └──────┘   │ └─────┘ │ └────┘ │
+└──────────┴────────────┴────────────┴─────────┴────────┘
+</code></pre>
+<hr>
+<div class="page-break"></div>
+
+<h1>6. Implementation</h1>
+<h2>6.1 Technology Stack</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Why it was chosen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Framework</td>
+<td><strong>Next.js 15.1.12</strong> (App Router)</td>
+<td>Server-rendered pages + API routes in one codebase; file-based routing; middleware for auth guards. (15.1.12 specifically patches CVE-2025-66478.)</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><strong>React 19</strong>, <strong>TypeScript 5.7</strong></td>
+<td>Component model + compile-time type safety catch bugs early.</td>
+</tr>
+<tr>
+<td>Styling</td>
+<td><strong>Tailwind CSS 3.4</strong> + shadcn-style components</td>
+<td>Fast, consistent, utility-first styling; small reusable component kit.</td>
+</tr>
+<tr>
+<td>Forms</td>
+<td><strong>react-hook-form</strong> + <strong>Zod</strong> resolvers</td>
+<td>Validated forms with great UX; one schema shared by client and server.</td>
+</tr>
+<tr>
+<td>Database</td>
+<td><strong>Prisma 6.2</strong> — SQLite locally, PostgreSQL on Vercel</td>
+<td>One schema, two providers; typed queries; migrations.</td>
+</tr>
+<tr>
+<td>Auth</td>
+<td><strong>jose</strong> (JWT HS256) + <strong>bcryptjs</strong></td>
+<td>Signed httpOnly session cookie; industry-standard password hashing.</td>
+</tr>
+<tr>
+<td>Resume parsing</td>
+<td><strong>pdfjs-dist</strong> (PDF), <strong>mammoth</strong> (DOCX)</td>
+<td>Extract raw text in the browser/server without native deps.</td>
+</tr>
+<tr>
+<td>Charts</td>
+<td><strong>recharts</strong></td>
+<td>Simple React charts for HR analytics.</td>
+</tr>
+<tr>
+<td>Feedback/icons</td>
+<td><strong>sonner</strong> (toasts), <strong>lucide-react</strong> (icons)</td>
+<td>Polished micro-interactions.</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td><strong>vitest</strong></td>
+<td>Fast unit + integration tests in the same TS codebase.</td>
+</tr>
+<tr>
+<td>Optional AI</td>
+<td><strong>Ollama</strong> (local LLM)</td>
+<td>Plug-in alternative scoring provider; app never depends on it.</td>
+</tr>
+</tbody></table>
+<h2>6.2 Project Structure</h2>
+<pre><code>hirerank/
+├── prisma/
+│   ├── schema.prisma            # SQLite schema (local dev) — 14 models
+│   ├── schema.postgres.prisma   # same models for PostgreSQL (Vercel)
+│   └── seed.ts                  # demo data: 2 companies, 2 HR, 2 candidates, 5 jobs, 4 scored applications
+├── src/
+│   ├── app/                     # Next.js App Router
+│   │   ├── (public)/            # landing, about, privacy, terms
+│   │   ├── auth/                # 4 login/register pages
+│   │   ├── candidate/           # 10 candidate pages + layout
+│   │   ├── hr/                  # 13 HR pages + layout
+│   │   └── api/                 # 11 REST routes (auth, resumes, exports, health)
+│   ├── actions/                 # server actions: account, candidate, hr, notifications
+│   ├── components/              # 32 reusable components (ui/, forms/, layout/, candidate/, hr/, resumes/…)
+│   ├── lib/                     # auth (session/password/guards), validation (Zod), security (rate-limit, csv),
+│   │                            # storage/files, db/prisma, env, types, utils
+│   ├── services/                # business logic: auth, jobs+recommendations, applications,
+│   │                            # ranking/engine + skills + providers/ollama, resume extract+parse,
+│   │                            # analytics, notifications, audit
+│   └── middleware.ts            # JWT verification + role-based route guard
+├── tests/                       # 8 files: unit (ranking, skills, schemas, csv, files) + integration (auth, applications, resume pipeline, health)
+├── docs/                        # this report (+ report-parts/, PROJECT-REPORT.md/.html)
+├── scripts/                     # load-env, test-pdf-extract helpers
+├── .env.example                 # template for environment variables
+└── README.md                    # setup, architecture, API, security, Vercel deploy guide
+</code></pre>
+<h2>6.3 Module-by-Module Explanation</h2>
+<h3>6.3.1 Authentication (<code>src/lib/auth/*</code>, <code>src/services/auth/service.ts</code>, <code>src/app/api/auth/*</code>)</h3>
+<ul>
+<li><strong>Register:</strong> the form&#39;s Zod schema checks name/email/password strength → <code>hashPassword()</code> (bcryptjs, salt rounds 10) → create <code>User</code> with role → audit log entry.</li>
+<li><strong>Login:</strong> find user by email → <code>bcrypt.compare</code> → sign a JWT with <code>jose</code> (HS256, secret from <code>SESSION_SECRET</code>) containing <code>{ sub, role }</code> → set cookie <code>hirerank_session</code>, <strong>httpOnly</strong>, <code>SameSite=Lax</code>, <code>Secure</code> in production, 7-day expiry.</li>
+<li><strong>Guard:</strong> <code>src/middleware.ts</code> runs on every request; it verifies the JWT with <code>jwtVerify</code>, then checks the path prefix: <code>/candidate/*</code> needs role CANDIDATE, <code>/hr/*</code> needs HR. No session → 307 redirect to the role&#39;s login with <code>?next=</code>; wrong role → redirect to their own area. API routes do the same check in code and return 401/403.</li>
+<li><strong>Rate limiting:</strong> <code>src/lib/security/rate-limit.ts</code> is a token-bucket limiter keyed by IP; auth routes allow 10 requests/minute — the 11th gets HTTP 429 (verified in smoke tests).</li>
+</ul>
+<h3>6.3.2 Jobs &amp; recommendations (<code>src/services/jobs/*</code>)</h3>
+<p>HR creates jobs through a validated form (Zod). Jobs have status DRAFT → PUBLISHED → CLOSED. Candidates only ever see PUBLISHED jobs. The job list supports keyword search across title/description/skills plus filters (type, workplace, level, location, salary) and shows a live match % computed with the same ranking engine used at apply-time (profile-based, lightweight).</p>
+<h3>6.3.3 Applications &amp; pipeline (<code>src/services/applications/service.ts</code>, <code>src/actions/*</code>)</h3>
+<p>Applying creates an <code>Application</code> (unique per job+candidate), runs the scoring engine, stores an <code>ApplicationScore</code>, and notifies the company&#39;s HR users. Status changes are validated against the allowed transitions, written to <code>ApplicationStatusHistory</code>, and audited. Withdrawal is allowed until INTERVIEW and is terminal.</p>
+<h3>6.3.4 Notifications &amp; audit (<code>src/services/notifications</code>, <code>src/services/audit.ts</code>)</h3>
+<p>A <code>Notification</code> row is created for relevant events (new application, status change, new job). The bell in the shell shows unread count. <code>AuditLog</code> records actor + action + entity for security review.</p>
+<h3>6.3.5 Analytics &amp; exports (<code>src/services/analytics/service.ts</code>, export routes)</h3>
+<p>HR analytics aggregate applications by status/score over time (rendered with recharts). All CSV exports go through <code>src/lib/security/csv.ts</code>, which escapes cells starting with <code>= + - @</code> so a malicious resume name can&#39;t inject formulas into Excel (CSV injection).</p>
+<h2>6.4 The Ranking Engine — Deep Dive</h2>
+<p><strong>File:</strong> <code>src/services/ranking/engine.ts</code> (+ <code>skills.ts</code>, optional <code>providers/ollama.ts</code>)</p>
+<h3>6.4.1 Methodology (<code>rule-based-v1</code>)</h3>
+<p>The engine computes <strong>five weighted components</strong> that always sum to a 0–100 overall score:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Weight</th>
+<th>What it measures</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Required skills</td>
+<td><strong>40</strong></td>
+<td>Share of the job&#39;s required skills found in the resume (normalized via a skill dictionary, so &quot;React.js&quot; = &quot;React&quot;)</td>
+</tr>
+<tr>
+<td>Preferred skills</td>
+<td><strong>20</strong></td>
+<td>Share of preferred (nice-to-have) skills found</td>
+</tr>
+<tr>
+<td>Role relevance</td>
+<td><strong>20</strong></td>
+<td>Keyword overlap between resume text and the job title/description/requirements, minus stop-words, boosted by action verbs (&quot;built&quot;, &quot;designed&quot;, &quot;led&quot;…)</td>
+</tr>
+<tr>
+<td>Experience</td>
+<td><strong>15</strong></td>
+<td>Years of experience vs. the job&#39;s minimum, plus experience-level fit</td>
+</tr>
+<tr>
+<td>Projects</td>
+<td><strong>5</strong></td>
+<td>Number/quality of project entries as evidence of applied skills</td>
+</tr>
+</tbody></table>
+<pre><code class="language-ts">// src/lib/types.ts — the weights (must sum to 100, enforced at runtime)
+export const DEFAULT_WEIGHTS: ScoringWeights = {
+  requiredSkills: 40,
+  preferredSkills: 20,
+  experience: 15,
+  roleRelevance: 20,
+  projects: 5,
+};
+export const METHODOLOGY_VERSION = &quot;rule-based-v1&quot;;
+</code></pre>
+<p>Weights are configurable via the <code>RANKING_WEIGHTS</code> env var (JSON); <code>validateWeights()</code> rejects anything negative or not summing to exactly 100 — so a misconfiguration fails loudly instead of silently skewing results.</p>
+<h3>6.4.2 Explainability — every point has evidence</h3>
+<p>For each matched skill the engine stores the <strong>exact resume line</strong> that proves it:</p>
+<pre><code class="language-ts">// simplified from engine.ts
+export interface EvidenceItem {
+  component: string;      // which of the 5 components
+  detail: string;         // e.g. &quot;matched skill: TypeScript&quot;
+  snippet: string;        // the resume line that proves it
+}
+</code></pre>
+<p>The HR and candidate UIs render the breakdown as bars plus the matched/missing skill lists plus these snippets — the score is never a black box.</p>
+<h3>6.4.3 Fairness by design</h3>
+<p>The engine&#39;s input is <strong>only</strong>: resume text + parsed structured data + job fields. The code contains an explicit contract (comment at the top of <code>engine.ts</code>):</p>
+<blockquote>
+<p>&quot;Fairness by design: the engine only ever looks at skills, experience, role-relevant keywords and project evidence extracted from the resume text. It never scores on name, photo, age, gender, nationality, or any other personal characteristic. Scores are decision-support indicators, not hiring decisions.&quot;</p>
+</blockquote>
+<h3>6.4.4 Confidence &amp; determinism</h3>
+<ul>
+<li>The result is <strong>deterministic</strong>: same resume + same job → same score (no randomness), which makes it testable and auditable.</li>
+<li><code>confidence</code> is HIGH / MEDIUM / LOW depending on how much of the resume could be parsed (e.g. LOW if parsing failed and only raw text was used).</li>
+<li>Optional <code>providers/ollama.ts</code> can swap in a local LLM for a second opinion (method = &quot;ollama&quot;), but the default path needs <strong>no network at all</strong>.</li>
+</ul>
+<h3>6.4.5 Scoring flow (code-level)</h3>
+<pre><code class="language-ts">// src/services/ranking/engine.ts (simplified)
+export function rankResume(input: RankInput): RankingResult {
+  const weights = { ...getWeights(), ...(input.weights ?? {}) };
+  validateWeights(weights);                       // must sum to 100
+  const breakdown = {
+    requiredSkills: scoreSkills(input, &quot;required&quot;),   // 0..40
+    preferredSkills: scoreSkills(input, &quot;preferred&quot;), // 0..20
+    roleRelevance: scoreKeywords(input),               // 0..20
+    experience: scoreExperience(input),                // 0..15
+    projects: scoreProjects(input),                    // 0..5
+  };
+  const overall = clamp(sum(breakdown), 0, 100);
+  return { overallScore: overall, breakdown, matchedSkills,
+           missingSkills, evidence, confidence, method: &quot;rule-based&quot;,
+           methodologyVersion: METHODOLOGY_VERSION };
+}
+</code></pre>
+<h2>6.5 Resume Upload &amp; Parsing Pipeline</h2>
+<p><strong>Files:</strong> <code>src/app/api/resumes/upload/route.ts</code>, <code>src/lib/storage/files.ts</code>, <code>src/services/resume/extraction/extract.ts</code>, <code>src/services/resume/parsing/parse.ts</code></p>
+<ol>
+<li><strong>Upload</strong> — multipart form → route checks session (candidate only) → size ≤ 5 MB → <strong>magic bytes</strong> verify it is really a PDF (<code>%PDF</code>) or DOCX (ZIP <code>PK</code>) → stored under a <strong>random filename</strong> in <code>RESUME_STORAGE_DIR</code> (the original filename and path are never exposed publicly).</li>
+<li><strong>Extract</strong> — <code>pdfjs-dist</code> reads PDF text; <code>mammoth</code> converts DOCX to text.</li>
+<li><strong>Parse</strong> — a fault-tolerant heuristic parser extracts email, phone, links, skills (against <code>SKILL_DICTIONARY</code> in <code>skills.ts</code>), experience, education, projects. Anything it cannot determine goes into <code>unknownFields</code> — <strong>the parser never invents data</strong>, and the candidate can manually correct the parsed result in the UI.</li>
+<li><strong>Store</strong> — <code>Resume</code> row: <code>parsingStatus</code> PENDING → COMPLETED (with <code>parsedData</code> JSON + <code>extractedText</code>) or FAILED (with <code>parsingError</code>).</li>
+<li><strong>Use</strong> — the default resume is attached to applications and feeds the ranking engine; HR can view the parsed resume and the evidence snippets.</li>
+</ol>
+<hr>
+<div class="page-break"></div>
+
+<h1>7. Security</h1>
+<p>Security was treated as a first-class requirement, not an afterthought. The measures below were all implemented and several were verified with live HTTP tests.</p>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Defense in HireRank</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password theft</td>
+<td>bcrypt hashing (never plain text)</td>
+<td><code>src/lib/auth/password.ts</code></td>
+</tr>
+<tr>
+<td>Session forgery</td>
+<td>JWT signed with HS256 + server secret; httpOnly cookie (JS cannot read it); <code>SameSite=Lax</code>; <code>Secure</code> in production</td>
+<td><code>src/lib/auth/session.ts</code>, <code>src/middleware.ts</code></td>
+</tr>
+<tr>
+<td>Unauthorized page access</td>
+<td>Middleware checks role per path prefix; API routes re-check and return 401/403</td>
+<td><code>src/middleware.ts</code>, <code>src/lib/auth/guards.ts</code></td>
+</tr>
+<tr>
+<td>Cross-company data leaks</td>
+<td>Every HR query is filtered by <code>companyId</code>; foreign IDs → 404 (verified)</td>
+<td>services + smoke tests</td>
+</tr>
+<tr>
+<td>Brute-force login</td>
+<td>Token-bucket rate limit, 10 req/min per IP on auth routes → 429 (verified)</td>
+<td><code>src/lib/security/rate-limit.ts</code></td>
+</tr>
+<tr>
+<td>Malicious uploads</td>
+<td>Size cap 5 MB + magic-byte check (real PDF/DOCX only) + random server-side filename; storage path never exposed; download route checks ownership (200/401/403 verified)</td>
+<td><code>src/lib/storage/files.ts</code>, <code>src/app/api/resumes/*</code></td>
+</tr>
+<tr>
+<td>Injection (SQL)</td>
+<td>Prisma uses parameterized queries — no raw SQL anywhere</td>
+<td>Prisma client</td>
+</tr>
+<tr>
+<td>Injection (XSS)</td>
+<td>React escapes output by default; no <code>dangerouslySetInnerHTML</code> with user data</td>
+<td>React</td>
+</tr>
+<tr>
+<td>CSV formula injection</td>
+<td>Export cells starting with <code>= + - @</code> are escaped</td>
+<td><code>src/lib/security/csv.ts</code></td>
+</tr>
+<tr>
+<td>Invalid input</td>
+<td>Zod schemas validate every form/API body server-side</td>
+<td><code>src/lib/validation/schemas.ts</code></td>
+</tr>
+<tr>
+<td>Missing config</td>
+<td><code>src/lib/env.ts</code> fails fast if <code>SESSION_SECRET</code>/<code>DATABASE_URL</code> are missing</td>
+<td><code>src/lib/env.ts</code></td>
+</tr>
+<tr>
+<td>Vulnerable dependencies</td>
+<td>Next.js pinned to 15.1.12 (CVE-2025-66478), zod 3.25.76, mammoth 1.13.0; <code>npm audit</code> clean</td>
+<td>package.json</td>
+</tr>
+<tr>
+<td>Accountability</td>
+<td>AuditLog records actor + action + entity for key events</td>
+<td><code>src/services/audit.ts</code></td>
+</tr>
+</tbody></table>
+<p><strong>Secrets handling:</strong> <code>.env</code> is git-ignored; only <code>.env.example</code> is committed. (Note: an early web-upload of the repo accidentally committed a <code>.env</code> — it was removed and the secret rotated; the README documents rotation.)</p>
+<h1>8. Testing</h1>
+<p><strong>Tool:</strong> vitest (unit + integration), with a shared SQLite test database and serialized test files (<code>tests/global-setup.ts</code>, <code>vitest.config.ts</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>File</th>
+<th>What it proves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit — ranking</td>
+<td><code>tests/unit/ranking.test.ts</code></td>
+<td>Weights sum to 100; scores bounded 0–100; matched/missing skills + evidence correct; invalid weights rejected</td>
+</tr>
+<tr>
+<td>Unit — skills</td>
+<td><code>tests/unit/skills.test.ts</code></td>
+<td>Skill normalization (&quot;React.js&quot; = &quot;React&quot;), dictionary lookups</td>
+</tr>
+<tr>
+<td>Unit — schemas</td>
+<td><code>tests/unit/schemas.test.ts</code></td>
+<td>Zod validation accepts good input, rejects bad (weak passwords, bad emails)</td>
+</tr>
+<tr>
+<td>Unit — csv</td>
+<td><code>tests/unit/csv.test.ts</code></td>
+<td>CSV escaping of <code>= + - @</code> cells</td>
+</tr>
+<tr>
+<td>Unit — files</td>
+<td><code>tests/unit/files.test.ts</code></td>
+<td>Magic-byte detection, random storage names, size limits</td>
+</tr>
+<tr>
+<td>Integration — auth</td>
+<td><code>tests/integration/auth.test.ts</code></td>
+<td>Register → login → cookie → guarded route access; wrong password 401; rate limit 429</td>
+</tr>
+<tr>
+<td>Integration — applications</td>
+<td><code>tests/integration/applications.test.ts</code></td>
+<td>Apply → auto-score stored; duplicate apply blocked; status transitions + history; withdraw rules; cross-company 404</td>
+</tr>
+<tr>
+<td>Integration — resume pipeline</td>
+<td><code>tests/integration/resume-pipeline.test.ts</code></td>
+<td>Upload generated PDF → extract → parse → COMPLETED; download permissions</td>
+</tr>
+<tr>
+<td>Integration — health</td>
+<td><code>tests/integration/health.test.ts</code></td>
+<td><code>/api/health</code> reports env booleans + DB row counts, no secrets</td>
+</tr>
+</tbody></table>
+<p><strong>Result: 72/72 tests pass</strong>, <code>tsc --noEmit</code> clean, <code>next build</code> succeeds.</p>
+<p><strong>Manual smoke tests (curl against the dev server):</strong> unauthenticated <code>/candidate</code> → 307 redirect to login; 11th login attempt in a minute → 429; register/login/logout round-trip; resume upload → parse COMPLETED; resume download 200 (owner) / 401 (anonymous) / 403 (other candidate); all 31 pages → 200 when authorized; CSV exports → 200 with correct headers; HR from company A opening company B&#39;s job → 404.</p>
+<h1>9. Deployment</h1>
+<h2>9.1 Local development</h2>
+<pre><code class="language-bash">npm install                 # also runs prisma generate (postinstall)
+cp .env.example .env        # set DATABASE_URL=&quot;file:./dev.db&quot; and SESSION_SECRET
+npm run db:push             # create schema
+npm run db:seed             # demo data
+npm run dev                 # http://localhost:3000
+</code></pre>
+<h2>9.2 Vercel (production) — tested recipe</h2>
+<ol>
+<li>Set the Vercel <strong>build command</strong> to <code>npm run build:vercel</code> (generates the Prisma client from <code>prisma/schema.postgres.prisma</code>, then <code>next build</code>).</li>
+<li>Set env vars in Vercel: <code>DATABASE_URL</code> (PostgreSQL, e.g. Neon), <code>SESSION_SECRET</code> (rotated, <code>openssl rand -hex 32</code>), <code>RESUME_STORAGE_DIR=/tmp/resumes</code>.</li>
+<li>From a machine with the repo: <code>npx prisma db push --schema=prisma/schema.postgres.prisma</code>, then <code>DATABASE_URL=&lt;pg&gt; npm run db:seed</code>.</li>
+<li>Redeploy. Verify with <code>GET /api/health</code> → <code>{&quot;ok&quot;:true,&quot;env&quot;:{...},&quot;db&quot;:{&quot;ok&quot;:true,&quot;users&quot;:…,&quot;companies&quot;:…,&quot;jobs&quot;:…,&quot;applications&quot;:…}}</code> (booleans/counts only — no secrets).</li>
+</ol>
+<p><strong>Live demo:</strong> <code>https://hirerank-4.vercel.app</code> (this exact flow was used; earlier login failures there were traced to missing env vars / unseeded Postgres, fixed via the health endpoint + recipe above).</p>
+<p><strong>Note:</strong> on Vercel, uploaded resumes go to <code>/tmp</code> (per-invocation, not durable) — fine for a demo; production should use Vercel Blob/S3 (documented in README).</p>
+<h1>10. Results and Verification Summary</h1>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Command</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type safety</td>
+<td><code>npm run typecheck</code></td>
+<td>✅ clean</td>
+</tr>
+<tr>
+<td>Unit + integration tests</td>
+<td><code>npm run test</code></td>
+<td>✅ 72/72 pass</td>
+</tr>
+<tr>
+<td>Production build</td>
+<td><code>npm run build</code></td>
+<td>✅ compiled</td>
+</tr>
+<tr>
+<td>Auth guard</td>
+<td>curl unauthenticated <code>/candidate/dashboard</code></td>
+<td>✅ 307 → login</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>11 rapid login attempts</td>
+<td>✅ 429</td>
+</tr>
+<tr>
+<td>Auth round-trip</td>
+<td>register → login → logout</td>
+<td>✅ cookie set/cleared</td>
+</tr>
+<tr>
+<td>Resume pipeline</td>
+<td>upload PDF → status</td>
+<td>✅ COMPLETED, parsed data saved</td>
+</tr>
+<tr>
+<td>Download permissions</td>
+<td>owner / anonymous / other user</td>
+<td>✅ 200 / 401 / 403</td>
+</tr>
+<tr>
+<td>Pages</td>
+<td>all 31 routes as authorized user</td>
+<td>✅ 200</td>
+</tr>
+<tr>
+<td>Exports</td>
+<td>applicants / analytics / applications CSV</td>
+<td>✅ 200, escaped CSV</td>
+</tr>
+<tr>
+<td>Data isolation</td>
+<td>cross-company HR access</td>
+<td>✅ 404</td>
+</tr>
+<tr>
+<td>Deploy health</td>
+<td><code>GET /api/health</code> on Vercel</td>
+<td>✅ ok:true, DB counts</td>
+</tr>
+</tbody></table>
+<h1>11. Limitations and Future Work</h1>
+<ol>
+<li><strong>Resume parsing is heuristic</strong> — it handles common resume layouts well but can miss exotic formats; unknown fields are reported rather than guessed, and manual correction is provided. A learned parser (or the optional Ollama provider) could improve recall.</li>
+<li><strong>English-only keyword matching</strong> in the relevance component.</li>
+<li><strong>Resume files on Vercel live in <code>/tmp</code></strong> (not durable) — switch to Vercel Blob/S3 for production.</li>
+<li><strong>In-memory rate limiter</strong> — per-instance; use Redis for multi-instance deployments.</li>
+<li><strong>No SSO/OAuth, no video interviews, no mobile app yet.</strong></li>
+<li><strong>Future ideas:</strong> interview scheduling UI on top of the <code>Interview</code> model, skill-gap learning roadmaps for candidates, bias audits of the engine over real datasets, multi-language support.</li>
+</ol>
+<h1>12. Conclusion</h1>
+<p>HireRank delivers a complete, working recruitment platform: secure role-based auth, job management, an automated resume parsing pipeline, and — the centerpiece — an <strong>explainable, deterministic, fairness-by-design ranking engine</strong> that shows its evidence. It runs with zero external API dependencies, is fully tested (72/72) and type-safe, builds for production, and is deployed live on Vercel with a health-check endpoint. The layered architecture and documentation (README + this report) make it easy to extend — which is exactly what the next iteration (career roadmaps, copilot, premium UX) builds on.</p>
+<h1>13. References</h1>
+<ol>
+<li>Next.js documentation — App Router, middleware, route handlers — <a href="https://nextjs.org/docs">https://nextjs.org/docs</a></li>
+<li>Prisma documentation — schema, relations, SQLite/PostgreSQL — <a href="https://www.prisma.io/docs">https://www.prisma.io/docs</a></li>
+<li>jose (JWT) — <a href="https://github.com/panva/jose">https://github.com/panva/jose</a></li>
+<li>OWASP — authentication, session management, CSV injection cheat sheets — <a href="https://owasp.org">https://owasp.org</a></li>
+<li>pdfjs-dist (Mozilla) — <a href="https://github.com/mozilla/pdf.js">https://github.com/mozilla/pdf.js</a> ; mammoth (DOCX→HTML/text) — <a href="https://github.com/mwilliamson/mammoth.js">https://github.com/mwilliamson/mammoth.js</a></li>
+<li>CVE-2025-66478 (Next.js RSC vulnerability) — patched by upgrading to Next.js 15.1.12</li>
+<li>Vitest — <a href="https://vitest.dev">https://vitest.dev</a> ; Tailwind CSS — <a href="https://tailwindcss.com">https://tailwindcss.com</a> ; recharts — <a href="https://recharts.org">https://recharts.org</a></li>
+<li>roadmap.sh, Greenhouse/Lever/Ashby, Jobscan/Teal — product research for ATS feature comparison (used during design)</li>
+</ol>
+<hr>
+<div class="page-break"></div>
+
+<h1>Appendix A — Full API Route List (11)</h1>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Route</th>
+<th>Purpose</th>
+<th>Auth</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/auth/candidate/register</code></td>
+<td>Create candidate account</td>
+<td>public (rate-limited)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/candidate/login</code></td>
+<td>Candidate login → session cookie</td>
+<td>public (rate-limited)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/hr/register</code></td>
+<td>Create HR account (with company)</td>
+<td>public (rate-limited)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/hr/login</code></td>
+<td>HR login → session cookie</td>
+<td>public (rate-limited)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/logout</code></td>
+<td>Clear session cookie</td>
+<td>session</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/resumes/upload</code></td>
+<td>Upload + parse resume (multipart)</td>
+<td>CANDIDATE</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/resumes/[id]/download</code></td>
+<td>Download a resume file</td>
+<td>owner only (200/401/403)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/candidate/export</code></td>
+<td>Candidate&#39;s applications as CSV</td>
+<td>CANDIDATE</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/hr/analytics/export</code></td>
+<td>HR analytics as CSV</td>
+<td>HR (own company)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/hr/jobs/[jobId]/applicants/export</code></td>
+<td>Applicants of a job as CSV</td>
+<td>HR (own company)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/health</code></td>
+<td>Env/DB status for deployment checks</td>
+<td>public, no secrets</td>
+</tr>
+</tbody></table>
+<h1>Appendix B — Environment Variables</h1>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DATABASE_URL</code></td>
+<td>yes</td>
+<td><code>file:./dev.db</code> locally; PostgreSQL URL on Vercel</td>
+</tr>
+<tr>
+<td><code>SESSION_SECRET</code></td>
+<td>yes</td>
+<td>HS256 signing key for session JWTs (<code>openssl rand -hex 32</code>)</td>
+</tr>
+<tr>
+<td><code>RESUME_STORAGE_DIR</code></td>
+<td>yes</td>
+<td>Where uploaded resumes are stored (local dir; <code>/tmp/resumes</code> on Vercel)</td>
+</tr>
+<tr>
+<td><code>RANKING_WEIGHTS</code></td>
+<td>no</td>
+<td>JSON override of scoring weights (must sum to 100)</td>
+</tr>
+<tr>
+<td><code>OLLAMA_BASE_URL</code> / <code>OLLAMA_MODEL</code></td>
+<td>no</td>
+<td>Optional local LLM provider for scoring</td>
+</tr>
+</tbody></table>
+<h1>Appendix C — Demo Accounts (after <code>npm run db:seed</code>)</h1>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Email</th>
+<th>Password</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HR (Technova)</td>
+<td><code>hr@technova.io</code></td>
+<td><code>Password123</code></td>
+</tr>
+<tr>
+<td>HR (CloudPeak)</td>
+<td><code>hr@cloudpeak.io</code></td>
+<td><code>Password123</code></td>
+</tr>
+<tr>
+<td>Candidate</td>
+<td><code>alice@example.com</code></td>
+<td><code>Password123</code></td>
+</tr>
+<tr>
+<td>Candidate</td>
+<td><code>bob@example.com</code></td>
+<td><code>Password123</code></td>
+</tr>
+</tbody></table>
+<p>Seed also creates 2 companies, 5 published jobs, real generated-PDF resumes, and 4 scored applications.</p>
+<h1>Appendix D — File Inventory and Line Counts</h1>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Files</th>
+<th>Lines</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/app</code> (pages + API routes)</td>
+<td>42</td>
+<td>3,713</td>
+</tr>
+<tr>
+<td><code>src/components</code></td>
+<td>32</td>
+<td>2,989</td>
+</tr>
+<tr>
+<td><code>src/services</code></td>
+<td>12</td>
+<td>1,647</td>
+</tr>
+<tr>
+<td><code>src/lib</code></td>
+<td>12</td>
+<td>930</td>
+</tr>
+<tr>
+<td><code>src/actions</code></td>
+<td>4</td>
+<td>724</td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>8</td>
+<td>1,084</td>
+</tr>
+<tr>
+<td><code>prisma</code> + <code>scripts</code></td>
+<td>4</td>
+<td>≈ 1,400</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>≈ 114 source files</strong></td>
+<td><strong>≈ 12,500</strong></td>
+</tr>
+</tbody></table>
+<p>Git history (6 commits): initial backend+auth+candidate pages → integration tests + README + verified build → security upgrades (Next 15.1.12 / CVE-2025-66478, zod, mammoth) + Vercel guide → <code>/api/health</code> + Postgres schema + deploy recipe → Postgres switch → this report.</p>
+<hr>
+<p><em>End of report — HireRank v1.0.0 — generated 2026-11-28.</em></p>
+
+</body>
+</html>
