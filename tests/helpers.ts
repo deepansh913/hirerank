@@ -5,6 +5,16 @@ import { hashPassword } from "@/lib/auth/password";
 /** Wipe all tables in FK-safe order. */
 export async function resetDb() {
   await prisma.$transaction([
+    prisma.chatMessage.deleteMany(),
+    prisma.chatConversation.deleteMany(),
+    prisma.learningResource.deleteMany(),
+    prisma.roadmapProgress.deleteMany(),
+    prisma.roadmapTask.deleteMany(),
+    prisma.roadmapPhase.deleteMany(),
+    prisma.careerRoadmap.deleteMany(),
+    prisma.candidateSkill.deleteMany(),
+    prisma.candidateProject.deleteMany(),
+    prisma.aIUsageLog.deleteMany(),
     prisma.applicationScore.deleteMany(),
     prisma.candidateNote.deleteMany(),
     prisma.applicationStatusHistory.deleteMany(),
