@@ -55,8 +55,8 @@ export function AppShell({
   role: "CANDIDATE" | "HR";
   userName: string;
   userEmail: string;
-  notifications: NotificationItem[];
-  unreadCount: number;
+  notifications?: NotificationItem[];
+  unreadCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();

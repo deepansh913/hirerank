@@ -18,16 +18,36 @@ export interface NotificationItem {
 }
 
 export function NotificationBell({
-  notifications,
-  unreadCount,
+  notifications: initialNotifications,
+  unreadCount: initialUnreadCount,
   centerHref,
 }: {
-  notifications: NotificationItem[];
-  unreadCount: number;
+  notifications?: NotificationItem[];
+  unreadCount?: number;
   centerHref: string;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [notifications, setNotifications] = React.useState<NotificationItem[]>(initialNotifications ?? []);
+  const [unreadCount, setUnreadCount] = React.useState<number>(initialUnreadCount ?? 0);
   const ref = React.useRef<HTMLDivElement>(null);
+
+  // When the server did not pass notifications (the fast path), fetch them
+  // client-side so the page shell never blocks on these queries.
+  React.useEffect(() => {
+    if (initialNotifications) return; // server-provided — nothing to do
+    let cancelled = false;
+    fetch("/api/notifications")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.ok) return;
+        setNotifications(data.notifications ?? []);
+        setUnreadCount(data.unreadCount ?? 0);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [initialNotifications]);
 
   React.useEffect(() => {
     const onClick = (e: MouseEvent) => {

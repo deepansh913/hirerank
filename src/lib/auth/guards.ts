@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { getSession, type SessionPayload } from "@/lib/auth/session";
 import type { Role } from "@/lib/types";
+import { cache } from "react";
 
 export class AuthError extends Error {
   code: "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND";
@@ -10,7 +11,9 @@ export class AuthError extends Error {
   }
 }
 
-export async function requireUser(expectedRole?: Role): Promise<SessionPayload> {
+// Request-scoped memo: the layout and the page both call requireUser for the
+// same request — without this the user row is fetched twice per page load.
+const requireUserCached = cache(async (expectedRole?: Role): Promise<SessionPayload> => {
   const session = await getSession();
   if (!session) throw new AuthError("UNAUTHENTICATED", "You must be signed in.");
   if (expectedRole && session.role !== expectedRole) {
@@ -24,6 +27,10 @@ export async function requireUser(expectedRole?: Role): Promise<SessionPayload> 
   if (!user) throw new AuthError("UNAUTHENTICATED", "Account no longer exists.");
   if (user.role !== session.role) throw new AuthError("FORBIDDEN", "Role changed. Please sign in again.");
   return session;
+});
+
+export function requireUser(expectedRole?: Role): Promise<SessionPayload> {
+  return requireUserCached(expectedRole);
 }
 
 export async function requireCandidate() {

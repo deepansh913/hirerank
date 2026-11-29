@@ -79,10 +79,30 @@ export function getActiveProvider(): ActiveProvider {
  * Availability of whichever provider is active (never throws).
  * `probeModel: false` skips the 1-token model probe — use it for public,
  * unauthenticated callers (e.g. /api/health) so quota can't be burned.
+ *
+ * Results are cached briefly: the check costs a network round-trip (Google /
+ * localhost) and page loads must not pay it every time. Success is cached
+ * longer than failure so a recovered provider shows up quickly.
  */
+const STATUS_TTL_OK_MS = 60_000;
+const STATUS_TTL_FAIL_MS = 15_000;
+const statusCache = new Map<string, { value: AssistantStatus; expires: number }>();
+
 export async function checkAssistantStatus(options: { probeModel?: boolean } = {}): Promise<AssistantStatus> {
   const probeModel = options.probeModel ?? true;
   const active = getActiveProvider();
+  const cacheKey = `${active?.kind ?? "none"}:${active?.model ?? ""}:${probeModel}`;
+  const now = Date.now();
+  const hit = statusCache.get(cacheKey);
+  if (hit && hit.expires > now) return hit.value;
+
+  const result = await computeAssistantStatus(active, probeModel);
+  const ttl = result.available ? STATUS_TTL_OK_MS : STATUS_TTL_FAIL_MS;
+  statusCache.set(cacheKey, { value: result, expires: now + ttl });
+  return result;
+}
+
+async function computeAssistantStatus(active: ActiveProvider, probeModel: boolean): Promise<AssistantStatus> {
   const checkedAt = new Date().toISOString();
   if (!active) {
     return { available: false, configured: false, reason: "not-configured", provider: null, model: null, baseUrlHost: null, checkedAt };
