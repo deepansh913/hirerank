@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="Georgia,serif"><defs>
+  <marker id="ah4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+    <path d="M0,0 L9,4.5 L0,9 z" fill="#1f2933"/>
+  </marker>
+  <marker id="ahs4" markerWidth="9" markerHeight="9" refX="1" refY="4.5" orient="auto">
+    <path d="M9,0 L0,4.5 L9,9 z" fill="#1f2933"/>
+  </marker>
+</defs><text x="450" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="bold" fill="#1f2933">Figure 4.4  Data flow diagram (Level 1)</text>
+<rect x="30" y="60" width="110" height="46" rx="6" fill="#eef2ff" stroke="#3b5bdb" stroke-width="1.4" /><text x="85" y="87.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">Candidate</text>
+<rect x="30" y="380" width="110" height="46" rx="6" fill="#eef2ff" stroke="#3b5bdb" stroke-width="1.4" /><text x="85" y="407.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">Recruiter</text>
+<rect x="200" y="50" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="275" y="75.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">1.0 Authenticate</text><text x="275" y="90.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">register / login / JWT</text>
+<rect x="200" y="130" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="275" y="155.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">2.0 Parse resume</text><text x="275" y="170.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">extract + structure</text>
+<rect x="200" y="210" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="275" y="235.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">3.0 Rank resume</text><text x="275" y="250.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">rule-based engine</text>
+<rect x="200" y="290" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="275" y="315.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">4.0 Generate roadmap</text><text x="275" y="330.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">gap analysis + catalog</text>
+<rect x="420" y="50" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="495" y="75.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">5.0 ATS audit</text><text x="495" y="90.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">100-point scoring</text>
+<rect x="420" y="130" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="495" y="155.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">6.0 Copilot turn</text><text x="495" y="170.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">context + provider</text>
+<rect x="420" y="210" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="495" y="235.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">7.0 Manage jobs</text><text x="495" y="250.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">CRUD + publish</text>
+<rect x="420" y="290" width="150" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="495" y="315.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">8.0 Pipeline &amp; AI tools</text><text x="495" y="330.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#6b7280">status, questions, email</text>
+<rect x="650" y="130" width="120" height="52" rx="6" fill="#f4f2ed" stroke="#1f2933" stroke-width="1.4" /><text x="710" y="160.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">Database</text>
+<rect x="650" y="210" width="120" height="52" rx="6" fill="#fdf6ef" stroke="#b77b54" stroke-width="1.4" /><text x="710" y="240.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1f2933">AI provider</text>
+<path d="M 140 83 Q 170 79.5 200 76" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 275 102 Q 275 116 275 130" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 275 182 Q 275 196 275 210" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 275 262 Q 275 276 275 290" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 350 76 Q 385 76 420 76" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 350 156 Q 385 156 420 156" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 350 236 Q 385 236 420 236" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 350 316 Q 385 316 420 316" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 570 76 Q 610 108 650 140" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" /><text x="610" y="108" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#6b7280">store</text>
+<path d="M 570 156 Q 610 156 650 156" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" /><text x="610" y="156" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#6b7280">store</text>
+<path d="M 570 236 Q 610 228 650 220" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" /><text x="610" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#6b7280">store</text>
+<path d="M 570 316 Q 610 283 650 250" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" /><text x="610" y="283" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#6b7280">store</text>
+<path d="M 495 156 Q 495 183 495 210" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" /><text x="495" y="195" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#6b7280">prompt</text>
+<path d="M 140 403 Q 170 359.5 200 316" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 140 390 Q 170 313 200 236" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 570 316 Q 685 316 800 316" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 800 316 Q 800 188 800 60" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" />
+<path d="M 800 60 Q 685 68 570 76" fill="none" stroke="#1f2933" stroke-width="1.3"  marker-end="url(#ah3)" /><text x="685" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="#6b7280">ranked list</text>
+</svg>
