@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import {
   StatusChanger, RescoreButton, NotesManager, InterviewScheduler, InterviewFeedbackForm, type NoteItem,
 } from "@/components/hr/candidate-actions";
+import { AiToolsPanel } from "@/components/hr/ai-tools-panel";
 import { formatDateTime, timeAgo } from "@/lib/utils";
 import type { EvidenceItem, ParsedResume, ScoreBreakdown } from "@/lib/types";
 
@@ -133,6 +134,8 @@ export default async function HrCandidateDetailPage({
               )}
             </CardContent>
           </Card>
+
+          <AiToolsPanel applicationId={application.id} candidateName={application.candidate.user.name} />
 
           <Card>
             <CardHeader>

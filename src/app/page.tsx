@@ -45,7 +45,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen">
       {/* 1 · Nav */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
+      <header className="glass sticky top-0 z-40 border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 lg:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
@@ -55,7 +55,7 @@ export default function LandingPage() {
           </Link>
           <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             {NAV_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="hover:text-foreground">{l.label}</Link>
+              <Link key={l.href} href={l.href} className="nav-underline hover:text-foreground">{l.label}</Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">
@@ -70,16 +70,18 @@ export default function LandingPage() {
       </header>
 
       {/* 2 · Hero */}
-      <section id="hero" className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-4 py-20 text-center lg:px-6 lg:py-28">
-          <Reveal className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+      <section id="hero" className="relative overflow-hidden border-b border-border">
+        <div className="mesh-bg" aria-hidden="true" />
+        <div className="absolute inset-0 grid-lines" aria-hidden="true" />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 text-center lg:px-6 lg:py-28">
+          <Reveal className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground badge-shine">
             <BrainCircuit className="size-3.5" />
             Explainable matching · local-first · human-in-the-loop
           </Reveal>
           <Reveal delay={60}>
             <h1 className="mx-auto max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Hire smarter with resumes that{" "}
-              <span className="font-display italic text-primary">explain themselves</span>
+              <span className="font-display italic text-gradient">explain themselves</span>
             </h1>
           </Reveal>
           <Reveal delay={120}>
@@ -89,10 +91,10 @@ export default function LandingPage() {
             </p>
           </Reveal>
           <Reveal delay={180} className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Button size="lg" asChild>
+            <Button size="lg" asChild className="glow-copper">
               <Link href="/auth/candidate/register">Start as candidate <ArrowRight className="size-4" /></Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="outline" asChild className="glass hover:border-primary/60">
               <Link href="/auth/hr/register">Hire with HireRank</Link>
             </Button>
           </Reveal>
@@ -133,7 +135,7 @@ export default function LandingPage() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 80}>
-                <div className="h-full rounded-lg border border-border bg-card p-5">
+                <div className="hover-lift h-full rounded-lg border border-border bg-card p-5">
                   <span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">{s.n}</span>
                   <h3 className="mt-3 font-semibold">{s.title}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
@@ -156,7 +158,7 @@ export default function LandingPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f, i) => (
               <Reveal key={f.title} delay={i * 60}>
-                <div className="h-full rounded-lg border border-border bg-card p-5">
+                <div className="hover-lift h-full rounded-lg border border-border bg-card p-5">
                   <f.icon className="size-5 text-primary" />
                   <h3 className="mt-3 font-semibold">{f.title}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{f.body}</p>
@@ -290,7 +292,7 @@ export default function LandingPage() {
               { icon: GraduationCap, t: "Portfolio", d: "Showcase projects with repo links — verified only when actually fetched." },
             ].map((c, i) => (
               <Reveal key={c.t} delay={i * 60}>
-                <div className="h-full rounded-lg border border-border bg-card p-5">
+                <div className="hover-lift h-full rounded-lg border border-border bg-card p-5">
                   <c.icon className="size-5 text-primary" />
                   <h3 className="mt-3 font-semibold">{c.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{c.d}</p>
@@ -317,7 +319,7 @@ export default function LandingPage() {
               { t: "Exports", d: "CSV exports for applicants and analytics, with formula-injection-safe cells." },
             ].map((c, i) => (
               <Reveal key={c.t} delay={i * 60}>
-                <div className="h-full rounded-lg border border-border bg-card p-5">
+                <div className="hover-lift h-full rounded-lg border border-border bg-card p-5">
                   <h3 className="font-semibold">{c.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{c.d}</p>
                 </div>
@@ -372,7 +374,7 @@ export default function LandingPage() {
               { icon: Server, t: "Local-first AI", d: "Optional local Ollama model. No external AI API is required or contacted by default." },
             ].map((s, i) => (
               <Reveal key={s.t} delay={i * 60}>
-                <div className="h-full rounded-lg border border-border bg-card p-5">
+                <div className="hover-lift h-full rounded-lg border border-border bg-card p-5">
                   <s.icon className="size-5 text-primary" />
                   <h3 className="mt-3 font-semibold">{s.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
@@ -400,7 +402,7 @@ export default function LandingPage() {
               { t: "Deploy in minutes", d: "One build command, one database, health-check endpoint included." },
             ].map((c, i) => (
               <Reveal key={c.t} delay={i * 60}>
-                <div className="h-full rounded-lg border border-border bg-card p-5">
+                <div className="hover-lift h-full rounded-lg border border-border bg-card p-5">
                   <h3 className="font-semibold">{c.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{c.d}</p>
                 </div>

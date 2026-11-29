@@ -176,6 +176,19 @@ Alice → TechNova Backend Engineer **91.9 (SHORTLISTED)**, Alice → Frontend
   that respect `prefers-reduced-motion`, and a landing page whose interactive
   demo runs the **real** `rankResume` engine in the browser. No fabricated
   logos, testimonials or statistics anywhere.
+- **100-point ATS audit** — every resume gets a deterministic,
+  explainable machine-readability score (contact details, standard sections,
+  skills breadth, impact & results, ideal length, ATS clarity) with actionable
+  tips for every lost point. Runs on the Resumes page — no AI required.
+- **AI recruiter tools** — on every candidate page: an interview-question
+  generator (behavioral + technical + situational, with what to look for) and
+  an email drafter (rejection / interview invite / offer / follow-up). Both
+  run on the configured AI provider and fall back to clearly-labelled
+  rule-based output when it is offline. HireRank never sends emails itself.
+- **Performance** — heavy client libraries are lazy-loaded (react-markdown,
+  recharts), dynamic pages ship instant loading skeletons, and the landing
+  page is fully static. Measured First Load JS: assistant 175 → 143 kB,
+  analytics 222 → 107 kB.
 
 Research behind these features: `docs/PRODUCT_RESEARCH.md`. Test evidence:
 `docs/FEATURE_TEST_REPORT.md`.
@@ -244,6 +257,8 @@ src/
     resume/             # extraction (pdfjs/mammoth), parsing (heuristics)
     roadmap/            # catalog (verified resources), skill-gap, generator, service
     assistant/          # providers (Ollama + Gemini), prompts, scoped context, service
+    ai/                  # recruiter tools: interview questions + email drafter
+    ats/                 # 100-point ATS resume audit (pure engine + service)
     resume-builder/     # Resume Maker: Zod-validated content, CRUD, prefill, text render
     portfolio/          # projects + GitHub verification (fetches repo metadata)
     analytics/          # HR analytics aggregation
@@ -272,9 +287,9 @@ npm test
   parse, storage traversal guards)
 - **Career ecosystem** (added 2026-11-28): roadmap engine + service (23
   tests), Career Copilot (20), design system (17), feature e2e + regression
-  (21), Gemini provider (14), Resume Maker (18) — 113 new tests, the four
-  original feature suites run 15× consecutively with zero failures
-  (see `docs/FEATURE_TEST_REPORT.md`)
+  (21), Gemini provider (14), Resume Maker (18), ATS audit (16), recruiter AI
+  tools (15) — 144 new tests, the four original feature suites run 15×
+  consecutively with zero failures (see `docs/FEATURE_TEST_REPORT.md`)
 - Test files run sequentially (`fileParallelism: false`) because they share
   one SQLite file.
 

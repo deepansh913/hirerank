@@ -4,7 +4,7 @@ import { requireHRCompany } from "@/lib/auth/guards";
 import { getHrAnalytics } from "@/services/analytics/service";
 import { PageHeader, StatCard, EmptyState, statusLabel } from "@/components/shared";
 import { Button } from "@/components/ui/button";
-import { FunnelChart, TrendChart, ByJobChart, StatusPieChart } from "@/components/hr/analytics-charts";
+import { FunnelChart, TrendChart, ByJobChart, StatusPieChart } from "@/components/hr/analytics-charts-lazy";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Analytics" };

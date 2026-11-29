@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ResumeUploader } from "@/components/resumes/resume-uploader";
 import { ResumeActions } from "@/components/resumes/resume-actions";
 import { ResumeCorrections } from "@/components/resumes/resume-corrections";
+import { AtsAuditPanel } from "@/components/candidate/ats-audit-panel";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import type { ParsedResume } from "@/lib/types";
 
@@ -107,6 +108,7 @@ export default async function ResumesPage({
 
                   {resume.parsingStatus === "COMPLETED" && parsed && isSelected && (
                     <div className="space-y-4 rounded-md border border-border bg-muted/30 p-4">
+                      <AtsAuditPanel resumeId={resume.id} filename={resume.originalFilename} />
                       {parsed.unknownFields.length > 0 && (
                         <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400">
                           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />

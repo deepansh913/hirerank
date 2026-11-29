@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import ReactMarkdown from "react-markdown";
+import dynamic from "next/dynamic";
 import remarkGfm from "remark-gfm";
 import {
   Sparkles, Plus, Send, Square, RefreshCw, Copy, Check, Trash2, Bot, User, WifiOff, Wifi,
@@ -29,6 +29,13 @@ type ConversationSummary = {
 
 type ChatMsg = { id: string; role: string; content: string; provider: string | null; createdAt: string };
 type ActiveConversation = { id: string; title: string; mode: string; messages: ChatMsg[] } | null;
+
+// react-markdown is ~40 kB of client JS — load it lazily so the chat shell
+// paints instantly and the renderer arrives only when messages are shown.
+// (remark-gfm stays static: it is tiny and must be a real plugin object.)
+const ReactMarkdown = dynamic(() => import("react-markdown").then((m) => m.default), {
+  loading: () => <span className="text-xs text-muted-foreground">…</span>,
+});
 
 function groupLabel(iso: string): string {
   const d = new Date(iso);

@@ -186,3 +186,189 @@
     box-shadow: none;
   }
 }
+
+/* ── Premium effects layer ─────────────────────────────────────────────
+ * Additive utilities on top of the Graphite & Copper tokens. Everything
+ * here degrades gracefully and respects prefers-reduced-motion (see the
+ * reduce block above — it neutralizes animations and transitions). */
+
+@keyframes mesh-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(30px, -20px, 0) scale(1.05); }
+  66% { transform: translate3d(-20px, 20px, 0) scale(0.98); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes border-run {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Animated copper/sage mesh glow — hero backdrop */
+.mesh-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mesh-bg::before,
+.mesh-bg::after {
+  content: "";
+  position: absolute;
+  width: 46rem;
+  height: 46rem;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.5;
+  animation: mesh-drift 22s ease-in-out infinite;
+}
+.mesh-bg::before {
+  top: -18rem;
+  left: -12rem;
+  background: radial-gradient(circle, hsl(24 41% 52% / 0.45), transparent 65%);
+}
+.mesh-bg::after {
+  bottom: -20rem;
+  right: -10rem;
+  background: radial-gradient(circle, hsl(75 11% 49% / 0.35), transparent 65%);
+  animation-delay: -11s;
+}
+
+/* Subtle technical grid */
+.grid-lines {
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Copper → paper gradient text for editorial headings */
+.text-gradient {
+  background: linear-gradient(100deg, var(--copper) 0%, var(--paper) 55%, var(--sage) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glass surface */
+.glass {
+  background: hsl(var(--card) / 0.72);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* Copper glow ring for primary buttons / focus */
+.glow-copper {
+  box-shadow:
+    0 0 0 1px hsl(24 41% 52% / 0.45),
+    0 0 28px -6px hsl(24 41% 52% / 0.55),
+    0 10px 30px -12px hsl(24 41% 52% / 0.45);
+}
+.glow-soft {
+  box-shadow: 0 8px 30px -12px hsl(220 30% 4% / 0.8);
+}
+
+/* Hover lift for cards */
+.hover-lift {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -18px hsl(220 30% 4% / 0.9);
+  border-color: hsl(24 41% 52% / 0.5);
+}
+
+/* Animated gradient border (1px) */
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, var(--copper), transparent 30%, transparent 70%, var(--sage));
+  background-size: 200% 200%;
+  animation: border-run 6s linear infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Shine sweep for badges / pills */
+.badge-shine {
+  position: relative;
+  overflow: hidden;
+}
+.badge-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.22), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: sheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Gentle float for hero art / icons */
+.float {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* Animated underline for nav links */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1.5px;
+  width: 100%;
+  background: var(--copper);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.25s ease;
+}
+.nav-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Section divider glow */
+.section-glow {
+  position: relative;
+}
+.section-glow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1px;
+  width: min(420px, 70%);
+  background: linear-gradient(90deg, transparent, var(--copper), transparent);
+  opacity: 0.6;
+}
