@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { checkAssistantStatus } from "@/services/assistant/provider";
 
 export const dynamic = "force-dynamic";
 
 // GET /api/health — public diagnostic endpoint.
-// Never returns secrets: only booleans for env vars, DB connectivity and row counts.
-// Use it to verify a deployment: https://<app>.vercel.app/api/health
+// Never returns secrets: only booleans for env vars, DB connectivity, row counts
+// and AI provider status (no keys, hosts only). Use it to verify a deployment:
+// https://<app>.vercel.app/api/health
 function redact(message: string): string {
   return message.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s]+/gi, "<url>").slice(0, 200);
 }
@@ -18,6 +20,7 @@ export async function GET() {
     MAX_RESUME_SIZE_MB: Boolean(process.env.MAX_RESUME_SIZE_MB),
     RESUME_STORAGE_DIR: process.env.RESUME_STORAGE_DIR ?? "storage/resumes (default)",
     OLLAMA_BASE_URL: Boolean(process.env.OLLAMA_BASE_URL),
+    GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY),
   };
 
   let db: { ok: boolean; error?: string; users?: number; companies?: number; jobs?: number; applications?: number } = {
@@ -45,11 +48,28 @@ export async function GET() {
     db = { ok: false, error: hint };
   }
 
+  // AI provider status — tells you whether the key/URL arrived AND answers.
+  // Never includes the key itself, only the provider name, model and host.
+  let ai: { configured: boolean; available: boolean; reason: string | null; provider: string | null; model: string | null } | null = null;
+  try {
+    const status = await checkAssistantStatus();
+    ai = {
+      configured: status.configured,
+      available: status.available,
+      reason: status.reason,
+      provider: status.provider,
+      model: status.model,
+    };
+  } catch {
+    ai = { configured: false, available: false, reason: "check-failed", provider: null, model: null };
+  }
+
   return NextResponse.json({
     ok: db.ok && envStatus.DATABASE_URL && envStatus.SESSION_SECRET,
     service: "hirerank",
     env: envStatus,
     db,
+    ai,
     time: new Date().toISOString(),
   });
 }

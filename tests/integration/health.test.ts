@@ -28,4 +28,15 @@ describe("GET /api/health", () => {
     expect(body2.db.companies).toBe(1);
     expect(body2.db.jobs).toBe(1);
   });
+
+  it("reports AI provider status without leaking any key", async () => {
+    const body = await (await GET()).json();
+    expect(body.env.GEMINI_API_KEY).toBe(false); // not set in the test env
+    expect(body.ai).toBeTruthy();
+    expect(body.ai.configured).toBe(false);
+    expect(body.ai.available).toBe(false);
+    expect(body.ai.reason).toBe("not-configured");
+    const raw = JSON.stringify(body);
+    expect(raw).not.toContain("AIza"); // never leak key material
+  });
 });
