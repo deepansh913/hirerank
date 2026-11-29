@@ -17,9 +17,10 @@ export default async function AssistantPage({
 
   const [conversations, aiStatus] = await Promise.all([
     listConversations(candidateId),
-    // Provider-aware: reports Gemini OR Ollama OR not-configured.
-    // (Must not use the Ollama-only probe here — it ignores GEMINI_API_KEY.)
-    checkAssistantStatus(),
+    // Provider-aware AND quota-safe: key-only check on page load. The 1-token
+    // model probe lives solely in /api/assistant/status (explicit diagnostic) —
+    // probing here would burn free-tier quota on every page view.
+    checkAssistantStatus({ probeModel: false }),
   ]);
 
   let active = null;

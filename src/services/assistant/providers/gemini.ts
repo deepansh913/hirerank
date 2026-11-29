@@ -51,7 +51,7 @@ export function toGeminiContents(messages: ChatMessageInput[]): {
 
 export type GeminiCheck =
   | { ok: true; reason: "ok" }
-  | { ok: false; reason: "no-key" | "key-rejected" | "model-unavailable" };
+  | { ok: false; reason: "no-key" | "key-rejected" | "model-unavailable" | "quota" | "overloaded" | "network" };
 
 /** Does the API key work at all? Cheap (no generation quota). Never throws. */
 export async function checkGeminiKey(timeoutMs = 5000): Promise<GeminiCheck> {
@@ -65,16 +65,20 @@ export async function checkGeminiKey(timeoutMs = 5000): Promise<GeminiCheck> {
       signal: controller.signal,
     });
     clearTimeout(timer);
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "key-rejected" };
     return res.ok ? { ok: true, reason: "ok" } : { ok: false, reason: "key-rejected" };
   } catch {
-    return { ok: false, reason: "key-rejected" };
+    return { ok: false, reason: "network" };
   }
 }
 
 /**
  * Key + model probe: a 1-token generation catches retired/unavailable models
- * (Google returns 404 for models this key cannot use). Costs ~1 token — only
- * call from authenticated, rate-limited endpoints, never from public ones.
+ * (Google returns 404 for models this key cannot use).
+ *
+ * ⚠️ Costs quota on free-tier keys (~15 requests/min). Only call this from an
+ * explicit, user-triggered diagnostic — NEVER on page loads or before chat
+ * turns, or the probe itself will exhaust the quota it is checking.
  */
 export async function checkGeminiModel(model: string, timeoutMs = 8000): Promise<GeminiCheck> {
   const keyCheck = await checkGeminiKey(timeoutMs);
@@ -95,10 +99,13 @@ export async function checkGeminiModel(model: string, timeoutMs = 8000): Promise
     });
     clearTimeout(timer);
     if (res.status === 404) return { ok: false, reason: "model-unavailable" };
+    if (res.status === 429) return { ok: false, reason: "quota" };
+    if (res.status === 503) return { ok: false, reason: "overloaded" };
+    if (res.status === 401 || res.status === 403) return { ok: false, reason: "key-rejected" };
     if (!res.ok) return { ok: false, reason: "key-rejected" };
     return { ok: true, reason: "ok" };
   } catch {
-    return { ok: false, reason: "key-rejected" };
+    return { ok: false, reason: "network" };
   }
 }
 

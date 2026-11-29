@@ -172,7 +172,10 @@ export async function* chatTurn(params: ChatTurnParams): AsyncGenerator<ChatTurn
   ];
 
   const startedAt = Date.now();
-  const status = await checkAssistantStatus();
+  // Key-only check (no model probe): the probe costs quota and must never gate
+  // a chat turn. If the provider is configured we attempt the real stream and
+  // fall back honestly on failure.
+  const status = await checkAssistantStatus({ probeModel: false });
 
   // ── Try the real AI path (Gemini or local Ollama) ─────────────────────
   let outcome: TurnOutcome | null = null;

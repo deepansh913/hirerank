@@ -153,6 +153,8 @@ describe("feature surfaces", () => {
     const assistantPage = read("src/app/candidate/assistant/page.tsx");
     expect(assistantPage).toContain("checkAssistantStatus");
     expect(assistantPage).not.toContain("checkOllamaStatus");
+    // Quota safety: page loads must not run the 1-token model probe.
+    expect(assistantPage).toContain("probeModel: false");
   });
 
   it("documents the research, palette decision and verified URLs", () => {

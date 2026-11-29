@@ -90,16 +90,32 @@ export async function checkAssistantStatus(options: { probeModel?: boolean } = {
   if (active.kind === "GEMINI") {
     const keyCheck = await checkGeminiKey();
     if (!keyCheck.ok) {
-      return { available: false, configured: true, reason: "unreachable", provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
+      // no-key can't happen here (a key exists), but map defensively anyway.
+      const reason: AssistantStatus["reason"] = keyCheck.reason === "no-key" ? "not-configured" : "unreachable";
+      return { available: false, configured: keyCheck.reason !== "no-key", reason, provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
     }
     if (!probeModel) {
       return { available: true, configured: true, reason: "ok", provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
     }
     const modelCheck = await checkGeminiModel(active.model);
+    // Transient failures (quota / overload / network) must NOT flip the UI to
+    // "offline" — the key and model are fine, we just couldn't probe right now.
+    // The chat attempt itself will reveal any real problem and fall back honestly.
+    const transient = modelCheck.reason === "quota" || modelCheck.reason === "overloaded" || modelCheck.reason === "network";
+    const reason: AssistantStatus["reason"] =
+      modelCheck.reason === "ok"
+        ? "ok"
+        : modelCheck.reason === "model-unavailable"
+          ? "model-unavailable"
+          : modelCheck.reason === "quota"
+            ? "quota"
+            : modelCheck.reason === "overloaded"
+              ? "overloaded"
+              : "unreachable"; // no-key | key-rejected | network
     return {
-      available: modelCheck.ok,
+      available: modelCheck.ok || transient,
       configured: true,
-      reason: modelCheck.ok ? "ok" : modelCheck.reason === "model-unavailable" ? "model-unavailable" : "unreachable",
+      reason,
       provider: "GEMINI",
       model: active.model,
       baseUrlHost: "generativelanguage.googleapis.com",

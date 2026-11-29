@@ -198,7 +198,11 @@ export function AssistantChat({
         <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-card md:flex">
           <div className="border-b border-border p-3">
             <div className="mb-2 flex items-center gap-2">
-              {aiStatus.available ? (
+              {aiStatus.available && (aiStatus.reason === "quota" || aiStatus.reason === "overloaded") ? (
+                <Badge variant="warning" className="gap-1" title="The provider is rate-limited right now; a message may fall back to rule-based guidance until it recovers.">
+                  <Wifi className="size-3" /> AI online · {aiStatus.provider === "GEMINI" ? "Gemini" : "Ollama"} ({aiStatus.reason === "quota" ? "rate-limited" : "overloaded"})
+                </Badge>
+              ) : aiStatus.available ? (
                 <Badge variant="success" className="gap-1">
                   <Wifi className="size-3" /> AI online · {aiStatus.provider === "GEMINI" ? `Gemini (${aiStatus.model ?? "gemini"})` : `${aiStatus.model ?? "Ollama"} (local)`}
                 </Badge>
