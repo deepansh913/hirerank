@@ -204,7 +204,12 @@ export function AssistantChat({
                 </Badge>
               ) : aiStatus.configured ? (
                 <Badge variant="destructive" className="gap-1" title="A provider is configured but did not answer — check the API key / server.">
-                  <WifiOff className="size-3" /> AI error — {aiStatus.provider === "GEMINI" ? "Gemini key rejected or unreachable" : "Ollama unreachable"}
+                  <WifiOff className="size-3" /> AI error —{" "}
+                  {aiStatus.reason === "model-unavailable"
+                    ? `model ${aiStatus.model ?? ""} unavailable (retired?) — set GEMINI_MODEL`
+                    : aiStatus.provider === "GEMINI"
+                      ? "Gemini key rejected or unreachable"
+                      : "Ollama unreachable"}
                 </Badge>
               ) : (
                 <Badge variant="warning" className="gap-1"><WifiOff className="size-3" /> AI offline — not configured</Badge>

@@ -52,7 +52,8 @@ export async function GET() {
   // Never includes the key itself, only the provider name, model and host.
   let ai: { configured: boolean; available: boolean; reason: string | null; provider: string | null; model: string | null } | null = null;
   try {
-    const status = await checkAssistantStatus();
+    // probeModel: false — public endpoint, so never spend generation quota here.
+    const status = await checkAssistantStatus({ probeModel: false });
     ai = {
       configured: status.configured,
       available: status.available,

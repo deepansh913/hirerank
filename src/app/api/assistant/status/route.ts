@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { requireCandidateProfile, AuthError } from "@/lib/auth/guards";
-import { checkOllamaStatus } from "@/services/assistant/provider";
+import { checkAssistantStatus } from "@/services/assistant/provider";
 import { checkRateLimit, clientKey } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/assistant/status — is the local AI (Ollama) reachable?
-// Never leaks the full base URL (may embed credentials) — host only.
+// GET /api/assistant/status — is the active AI provider (Gemini or Ollama)
+// reachable? Authenticated + rate-limited, so it may spend a 1-token model
+// probe. Never leaks the full base URL or the API key — host only.
 export async function GET(request: Request) {
   if (!checkRateLimit(clientKey(request, "assistant-status"), { limit: 30, windowMs: 60_000 })) {
     return NextResponse.json({ ok: false, error: "Too many requests." }, { status: 429 });
@@ -19,6 +20,6 @@ export async function GET(request: Request) {
     }
     throw err;
   }
-  const ai = await checkOllamaStatus(3000);
+  const ai = await checkAssistantStatus();
   return NextResponse.json({ ok: true, ai });
 }

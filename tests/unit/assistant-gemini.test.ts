@@ -6,7 +6,8 @@ import {
   geminiConfigured,
   geminiModel,
   toGeminiContents,
-  checkGeminiStatus,
+  checkGeminiKey,
+  checkGeminiModel,
   geminiChatStream,
 } from "@/services/assistant/providers/gemini";
 import { getActiveProvider, checkAssistantStatus, streamFromActiveProvider } from "@/services/assistant/provider";
@@ -37,8 +38,20 @@ describe("gemini configuration", () => {
     expect(geminiModel()).toBe("gemini-1.5-pro");
   });
 
-  it("reports unavailable when no key is set", async () => {
-    expect(await checkGeminiStatus(200)).toBe(false);
+  it("reports no-key when unset and key-rejected shape when set", async () => {
+    expect(await checkGeminiKey(200)).toEqual({ ok: false, reason: "no-key" });
+    process.env.GEMINI_API_KEY = "fake-key";
+    const check = await checkGeminiKey(200);
+    expect(check.ok).toBe(false);
+    expect(check.reason).toBe("key-rejected"); // fake key → Google rejects
+  });
+
+  it("checkGeminiModel short-circuits to no-key without a key", async () => {
+    expect(await checkGeminiModel("gemini-flash-lite-latest", 200)).toEqual({ ok: false, reason: "no-key" });
+  });
+
+  it("uses a -latest alias by default so retired models don't break it", () => {
+    expect(DEFAULT_GEMINI_MODEL).toMatch(/-latest$/);
   });
 });
 

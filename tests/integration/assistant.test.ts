@@ -27,9 +27,12 @@ async function drain(gen: AsyncGenerator<{ type: string; [k: string]: unknown }>
 
 beforeEach(async () => {
   await resetDb();
-  // Tests run without OLLAMA_BASE_URL → the honest fallback path.
+  // These tests target the honest fallback path: strip ALL provider config
+  // (the developer's real .env may set GEMINI_API_KEY / OLLAMA_*).
   delete process.env.OLLAMA_BASE_URL;
   delete process.env.OLLAMA_MODEL;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_MODEL;
 });
 
 describe("conversations", () => {

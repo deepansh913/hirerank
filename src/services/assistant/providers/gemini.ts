@@ -9,7 +9,10 @@
 import { env } from "@/lib/env";
 import type { ChatMessageInput } from "@/lib/types";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.0-flash";
+// Default model. NOTE: Google retires models over time (gemini-2.0-flash now
+// 404s, gemini-2.5-flash is closed to new users) — `-latest` aliases track the
+// current generation. Override with GEMINI_MODEL if your key has other access.
+export const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
 const API_ROOT = "https://generativelanguage.googleapis.com/v1beta";
 
 export function geminiConfigured(): boolean {
@@ -46,10 +49,14 @@ export function toGeminiContents(messages: ChatMessageInput[]): {
   return { systemInstruction: system ? { parts: [{ text: system }] } : null, contents };
 }
 
-/** Does the API key work? Never throws. */
-export async function checkGeminiStatus(timeoutMs = 5000): Promise<boolean> {
+export type GeminiCheck =
+  | { ok: true; reason: "ok" }
+  | { ok: false; reason: "no-key" | "key-rejected" | "model-unavailable" };
+
+/** Does the API key work at all? Cheap (no generation quota). Never throws. */
+export async function checkGeminiKey(timeoutMs = 5000): Promise<GeminiCheck> {
   const key = env.geminiApiKey();
-  if (!key) return false;
+  if (!key) return { ok: false, reason: "no-key" };
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -58,9 +65,40 @@ export async function checkGeminiStatus(timeoutMs = 5000): Promise<boolean> {
       signal: controller.signal,
     });
     clearTimeout(timer);
-    return res.ok;
+    return res.ok ? { ok: true, reason: "ok" } : { ok: false, reason: "key-rejected" };
   } catch {
-    return false;
+    return { ok: false, reason: "key-rejected" };
+  }
+}
+
+/**
+ * Key + model probe: a 1-token generation catches retired/unavailable models
+ * (Google returns 404 for models this key cannot use). Costs ~1 token — only
+ * call from authenticated, rate-limited endpoints, never from public ones.
+ */
+export async function checkGeminiModel(model: string, timeoutMs = 8000): Promise<GeminiCheck> {
+  const keyCheck = await checkGeminiKey(timeoutMs);
+  if (!keyCheck.ok) return keyCheck;
+  const key = env.geminiApiKey();
+  if (!key) return { ok: false, reason: "no-key" };
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const res = await fetch(`${API_ROOT}/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: "ping" }] }],
+        generationConfig: { maxOutputTokens: 1 },
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.status === 404) return { ok: false, reason: "model-unavailable" };
+    if (!res.ok) return { ok: false, reason: "key-rejected" };
+    return { ok: true, reason: "ok" };
+  } catch {
+    return { ok: false, reason: "key-rejected" };
   }
 }
 

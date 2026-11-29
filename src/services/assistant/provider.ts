@@ -7,7 +7,7 @@
 
 import { env } from "@/lib/env";
 import type { AssistantStatus, ChatMessageInput } from "@/lib/types";
-import { checkGeminiStatus, geminiChatStream, geminiConfigured, geminiModel } from "./providers/gemini";
+import { checkGeminiKey, checkGeminiModel, geminiChatStream, geminiConfigured, geminiModel } from "./providers/gemini";
 
 export interface ProviderConfig {
   baseUrl: string | null;
@@ -75,19 +75,31 @@ export function getActiveProvider(): ActiveProvider {
   return null;
 }
 
-/** Availability of whichever provider is active (never throws). */
-export async function checkAssistantStatus(): Promise<AssistantStatus> {
+/**
+ * Availability of whichever provider is active (never throws).
+ * `probeModel: false` skips the 1-token model probe — use it for public,
+ * unauthenticated callers (e.g. /api/health) so quota can't be burned.
+ */
+export async function checkAssistantStatus(options: { probeModel?: boolean } = {}): Promise<AssistantStatus> {
+  const probeModel = options.probeModel ?? true;
   const active = getActiveProvider();
   const checkedAt = new Date().toISOString();
   if (!active) {
     return { available: false, configured: false, reason: "not-configured", provider: null, model: null, baseUrlHost: null, checkedAt };
   }
   if (active.kind === "GEMINI") {
-    const available = await checkGeminiStatus();
+    const keyCheck = await checkGeminiKey();
+    if (!keyCheck.ok) {
+      return { available: false, configured: true, reason: "unreachable", provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
+    }
+    if (!probeModel) {
+      return { available: true, configured: true, reason: "ok", provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
+    }
+    const modelCheck = await checkGeminiModel(active.model);
     return {
-      available,
+      available: modelCheck.ok,
       configured: true,
-      reason: available ? "ok" : "unreachable",
+      reason: modelCheck.ok ? "ok" : modelCheck.reason === "model-unavailable" ? "model-unavailable" : "unreachable",
       provider: "GEMINI",
       model: active.model,
       baseUrlHost: "generativelanguage.googleapis.com",
