@@ -1,6 +1,6 @@
 import { requireCandidateProfile } from "@/lib/auth/guards";
 import { listConversations, getConversation, AssistantServiceError } from "@/services/assistant/service";
-import { checkOllamaStatus } from "@/services/assistant/provider";
+import { checkAssistantStatus } from "@/services/assistant/provider";
 import { AssistantChat } from "@/components/assistant/assistant-chat";
 import type { AssistantStatus } from "@/lib/types";
 
@@ -17,7 +17,9 @@ export default async function AssistantPage({
 
   const [conversations, aiStatus] = await Promise.all([
     listConversations(candidateId),
-    checkOllamaStatus(3000),
+    // Provider-aware: reports Gemini OR Ollama OR not-configured.
+    // (Must not use the Ollama-only probe here — it ignores GEMINI_API_KEY.)
+    checkAssistantStatus(),
   ]);
 
   let active = null;

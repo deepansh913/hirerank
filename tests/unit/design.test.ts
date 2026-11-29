@@ -147,6 +147,14 @@ describe("feature surfaces", () => {
     expect(assistantChat).toContain("/api/assistant/chat");
   });
 
+  it("renders the copilot badge from the provider-aware status (not Ollama-only)", () => {
+    // Regression guard: the page must use checkAssistantStatus so a Gemini-only
+    // deployment doesn't show "AI offline — not configured".
+    const assistantPage = read("src/app/candidate/assistant/page.tsx");
+    expect(assistantPage).toContain("checkAssistantStatus");
+    expect(assistantPage).not.toContain("checkOllamaStatus");
+  });
+
   it("documents the research, palette decision and verified URLs", () => {
     expect(research).toContain("Chosen: C — Graphite & Copper");
     expect(research).toContain("https://roadmap.sh/backend");
