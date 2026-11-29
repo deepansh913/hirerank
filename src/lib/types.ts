@@ -284,6 +284,8 @@ export type ChatMessageInput = {
 
 export type AssistantStatus = {
   available: boolean;
+  configured: boolean; // is a provider configured at all?
+  reason: "ok" | "not-configured" | "unreachable" | null; // why unavailable
   provider: "GEMINI" | "OLLAMA" | null;
   model: string | null;
   baseUrlHost: string | null; // host only — never leak credentials

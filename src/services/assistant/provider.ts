@@ -41,7 +41,7 @@ export async function checkOllamaStatus(timeoutMs = 3000): Promise<AssistantStat
   const { baseUrl, model } = getProviderConfig();
   const checkedAt = new Date().toISOString();
   if (!baseUrl || !model) {
-    return { available: false, provider: "OLLAMA", model: model ?? null, baseUrlHost: baseUrl ? baseUrlHost(baseUrl) : null, checkedAt };
+    return { available: false, configured: false, reason: "not-configured", provider: "OLLAMA", model: model ?? null, baseUrlHost: baseUrl ? baseUrlHost(baseUrl) : null, checkedAt };
   }
   try {
     const controller = new AbortController();
@@ -49,13 +49,13 @@ export async function checkOllamaStatus(timeoutMs = 3000): Promise<AssistantStat
     const res = await fetch(`${normalizeBaseUrl(baseUrl)}/api/tags`, { signal: controller.signal });
     clearTimeout(timer);
     if (!res.ok) {
-      return { available: false, provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
+      return { available: false, configured: true, reason: "unreachable", provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
     }
     const data = (await res.json()) as { models?: { name: string }[] };
     const available = Array.isArray(data.models) && data.models.some((m) => m.name === model || m.name.startsWith(`${model}:`));
-    return { available, provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
+    return { available, configured: true, reason: available ? "ok" : "unreachable", provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
   } catch {
-    return { available: false, provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
+    return { available: false, configured: true, reason: "unreachable", provider: "OLLAMA", model, baseUrlHost: baseUrlHost(baseUrl), checkedAt };
   }
 }
 
@@ -80,13 +80,26 @@ export async function checkAssistantStatus(): Promise<AssistantStatus> {
   const active = getActiveProvider();
   const checkedAt = new Date().toISOString();
   if (!active) {
-    return { available: false, provider: null, model: null, baseUrlHost: null, checkedAt };
+    return { available: false, configured: false, reason: "not-configured", provider: null, model: null, baseUrlHost: null, checkedAt };
   }
   if (active.kind === "GEMINI") {
     const available = await checkGeminiStatus();
-    return { available, provider: "GEMINI", model: active.model, baseUrlHost: "generativelanguage.googleapis.com", checkedAt };
+    return {
+      available,
+      configured: true,
+      reason: available ? "ok" : "unreachable",
+      provider: "GEMINI",
+      model: active.model,
+      baseUrlHost: "generativelanguage.googleapis.com",
+      checkedAt,
+    };
   }
-  return checkOllamaStatus(3000);
+  const ollama = await checkOllamaStatus(3000);
+  return {
+    ...ollama,
+    configured: true,
+    reason: ollama.available ? "ok" : "unreachable",
+  };
 }
 
 /** Stream from the active provider. Throws when none is configured. */
