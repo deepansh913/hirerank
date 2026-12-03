@@ -1,0 +1,306 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f4f2ed;
+    }
+    #score-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #score-panel {
+      position: relative;
+      width: 1560px;
+      height: 640px;
+      padding: 44px;
+      border: 1px solid #343a46;
+      border-radius: 18px;
+      background: #262a32;
+      box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+      display: flex;
+      gap: 56px;
+      align-items: center;
+    }
+    /* ── Left: the copper score ring ── */
+    #score-left {
+      width: 440px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    #ring-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+    }
+    #ring-svg {
+      width: 240px;
+      height: 240px;
+      transform: rotate(-90deg);
+    }
+    #ring-track {
+      fill: none;
+      stroke: #343a46;
+      stroke-width: 14;
+    }
+    #ring-progress {
+      fill: none;
+      stroke: #b77b54;
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 502.655 628.319;
+    }
+    #ring-halo {
+      position: absolute;
+      inset: -26px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(183, 123, 84, 0.28), transparent 68%);
+      filter: blur(14px);
+      opacity: 0;
+    }
+    #score-value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #f4f2ed;
+      opacity: 0;
+    }
+    #score-caption {
+      text-align: center;
+    }
+    #score-caption .t {
+      font-size: 34px;
+      font-weight: 600;
+      color: #f4f2ed;
+    }
+    #score-caption .m {
+      margin-top: 8px;
+      font-size: 28px;
+      color: #9ba2ad;
+      font-variant-numeric: tabular-nums;
+    }
+    /* ── Right: the five criteria, then what matched ── */
+    #score-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 28px;
+    }
+    .bar-head .name {
+      color: #9ba2ad;
+    }
+    .bar-head .val {
+      color: #f4f2ed;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #2c313b;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transform-origin: left center;
+    }
+    .bar-fill.sage {
+      background: #858c70;
+    }
+    .bar-fill.copper {
+      background: #b77b54;
+    }
+    .bar-fill.slate {
+      background: #737b86;
+    }
+    #matched-note {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 30px;
+      color: #a9b192;
+    }
+    #matched-note .tick {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 2px solid #858c70;
+      flex: none;
+      position: relative;
+    }
+    #chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #chips .chip {
+      font-size: 28px;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      border: 1px solid rgba(133, 140, 112, 0.6);
+      background: rgba(133, 140, 112, 0.14);
+      color: #c3c9b4;
+      white-space: nowrap;
+    }
+    #gap-note {
+      font-size: 28px;
+      color: #9ba2ad;
+    }
+  </style>
+
+  <div id="root" data-composition-id="score" data-width="1920" data-height="1080">
+    <div id="score-stage" class="clip" data-start="0" data-duration="5.99">
+      <div id="score-panel">
+        <div id="score-left">
+          <div id="ring-wrap">
+            <span id="ring-halo"></span>
+            <svg id="ring-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+              <circle id="ring-track" cx="120" cy="120" r="100" />
+              <circle id="ring-progress" cx="120" cy="120" r="100" />
+            </svg>
+            <span id="score-value">0</span>
+          </div>
+          <div id="score-caption">
+            <div class="t">Overall match score</div>
+            <div class="m">rule-based-v1</div>
+          </div>
+        </div>
+
+        <div id="score-right">
+          <div class="bar-row">
+            <div class="bar-head"><span class="name">Required skills</span><span class="val">40/40</span></div>
+            <div class="bar-track"><span class="bar-fill sage" style="width: 100%"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span class="name">Preferred skills</span><span class="val">10/20</span></div>
+            <div class="bar-track"><span class="bar-fill copper" style="width: 50%"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span class="name">Experience</span><span class="val">7.5/15</span></div>
+            <div class="bar-track"><span class="bar-fill copper" style="width: 50%"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span class="name">Role relevance</span><span class="val">20/20</span></div>
+            <div class="bar-track"><span class="bar-fill sage" style="width: 100%"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span class="name">Projects</span><span class="val">2.5/5</span></div>
+            <div class="bar-track"><span class="bar-fill copper" style="width: 50%"></span></div>
+          </div>
+
+          <div id="matched-note"><span class="tick"></span>All required skills found</div>
+
+          <div id="gap-note">AWS · preferred, not evidenced</div>
+
+          <div id="chips">
+            <span class="chip">TypeScript</span>
+            <span class="chip">Node.js</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">REST APIs</span>
+            <span class="chip">Docker</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+
+    var RING_C = 628.319;
+    var RING_80 = 125.664;
+
+    // The result panel lands on the strong cue at 8.74 s (absolute).
+    tl.fromTo(
+      "#score-panel",
+      { opacity: 0, scale: 1.04 },
+      { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" },
+      0,
+    );
+
+    // The ring draws and the number counts 0 -> 80. A tween on a proxy object
+    // keeps every frame a pure function of timeline time, so seeking is exact.
+    var counter = { v: 0 };
+    var scoreEl = document.getElementById("score-value");
+    tl.to(
+      counter,
+      {
+        v: 80,
+        duration: 0.9,
+        ease: "power2.out",
+        onUpdate: function () {
+          scoreEl.textContent = String(Math.round(counter.v));
+        },
+      },
+      0,
+    );
+    tl.fromTo(
+      "#ring-progress",
+      { strokeDashoffset: RING_C },
+      { strokeDashoffset: RING_80, duration: 0.9, ease: "power2.out" },
+      0,
+    );
+    // Audio-reactive: the copper halo breathes with the bed's bass.
+    tl.fromTo(
+      "#ring-halo",
+      { opacity: 0.1, scale: 0.86 },
+      { opacity: 0.34, scale: 1, duration: 0.9, ease: "power2.out" },
+      0,
+    );
+    tl.to("#ring-halo", { opacity: 0.2, scale: 1.03, duration: 1.4, ease: "sine.inOut" }, 0.9);
+    tl.fromTo("#score-value", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.05);
+
+    tl.fromTo("#score-caption", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3);
+
+    // Five criteria fill on the beat grid (absolute 9.83 / 10.37 / 10.93 / 11.46 / 12.02).
+    var FILLS = document.querySelectorAll(".bar-fill");
+    var BAR_STARTS = [1.09, 1.63, 2.19, 2.72, 3.28];
+    FILLS.forEach(function (el, i) {
+      tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, BAR_STARTS[i]);
+    });
+    // The labels ride in with their bars, then everything holds.
+    var HEADS = document.querySelectorAll(".bar-head");
+    HEADS.forEach(function (el, i) {
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, BAR_STARTS[i]);
+    });
+
+    // beat-grid: 12.55 s (absolute) — the two summary lines, then the chip set.
+    tl.fromTo("#matched-note", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 3.81);
+    tl.fromTo("#gap-note", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 3.81);
+
+    // beat-grid: 13.11 s (absolute)
+    tl.fromTo("#chips", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.37);
+
+    // Soft crossfade into the evidence card.
+    tl.to("#score-stage", { opacity: 0, duration: 0.56, ease: "power2.inOut" }, 5.43);
+
+    window.__timelines["score"] = tl;
+    tl.seek(0);
+  </script>
+</template>

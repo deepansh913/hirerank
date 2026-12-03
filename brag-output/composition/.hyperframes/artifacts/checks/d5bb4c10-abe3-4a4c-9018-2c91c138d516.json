@@ -1,0 +1,515 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 9 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/deepansh/hirerank/brag-output/composition/compositions/hook.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 6
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-click\" is 0.01s but its slot (data-duration) is 0.50s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "23.46",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-score\" is 0.19s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "23.46",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-chips\" is 0.60s but its slot (data-duration) is 1.00s — the slot is shortened to the media length when rendered. Set data-duration to ~0.60s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "23.46",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-logo\" is 1.48s but its slot (data-duration) is 2.00s — the slot is shortened to the media length when rendered. Set data-duration to ~1.48s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "23.46",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 6.517,
+        "selector": "#card-job > span:nth-of-type(5)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1002,
+          "top": 645.5,
+          "right": 1345.47,
+          "bottom": 681.5,
+          "width": 343.47,
+          "height": 36
+        },
+        "containerSelector": "#compute-btn",
+        "text": "Preferred · Docker, AWS",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.56,
+        "lifetime": {
+          "start": 4.39,
+          "end": 8.739999999999998
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/engine.html",
+        "bbox": {
+          "x": 1002,
+          "y": 645.5,
+          "width": 343.47,
+          "height": 36
+        },
+        "firstSeen": 6.517,
+        "lastSeen": 6.517,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.517
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 6.517,
+        "selector": "#card-job > span:nth-of-type(5)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1002,
+          "top": 645.5,
+          "right": 1345.47,
+          "bottom": 681.5,
+          "width": 343.47,
+          "height": 36
+        },
+        "containerSelector": "#card-job",
+        "text": "Preferred · Docker, AWS",
+        "fixHint": "Text is 343px x 36px inside 720px x 300px and overflows by up to 63px; increase the container height to at least ~363px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 973,
+          "top": 319,
+          "right": 1693,
+          "bottom": 619,
+          "width": 720,
+          "height": 300
+        },
+        "overflow": {
+          "bottom": 62.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/engine.html",
+        "bbox": {
+          "x": 1002,
+          "y": 645.5,
+          "width": 343.47,
+          "height": 36
+        },
+        "firstSeen": 6.517,
+        "lastSeen": 6.517,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.517
+        ]
+      }
+    ],
+    "duration": 23.46,
+    "samples": [
+      1.303,
+      3.91,
+      6.517,
+      9.123,
+      11.73,
+      14.337,
+      16.943,
+      19.55,
+      22.157
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 2,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.303,
+      6.517,
+      11.73,
+      16.943,
+      22.157
+    ],
+    "checked": 43,
+    "passed": 43
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"AWS · preferred, not evidenced\" (4 words) is on screen 1.13 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "AWS · preferred, not evidenced",
+        "selector": "#gap-note",
+        "dataAttributes": {},
+        "sourceFile": "compositions/score.html",
+        "bbox": {
+          "x": 721,
+          "y": 757,
+          "width": 415.1300000000001,
+          "height": 34
+        },
+        "time": 13.336,
+        "words": 4,
+        "seconds": 1.131,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 12.978,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.103,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.227,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 13.352,
+            "opacity": 0.55,
+            "heightPx": 34
+          },
+          {
+            "time": 13.477,
+            "opacity": 0.92,
+            "heightPx": 34
+          },
+          {
+            "time": 13.602,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 13.727,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 13.976,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.101,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.226,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.351,
+            "opacity": 0.9,
+            "heightPx": 34
+          },
+          {
+            "time": 14.475,
+            "opacity": 0.42,
+            "heightPx": 34
+          },
+          {
+            "time": 14.6,
+            "opacity": 0.05,
+            "heightPx": 34
+          },
+          {
+            "time": 14.725,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"demonstrated\" renders at 26 px for 3.49 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "demonstrated",
+        "selector": "span.badge",
+        "dataAttributes": {},
+        "sourceFile": "compositions/evidence.html",
+        "bbox": {
+          "x": 619.09,
+          "y": 488.31,
+          "width": 236.15,
+          "height": 31
+        },
+        "time": 15.973,
+        "times": [
+          15.973
+        ],
+        "fontPx": 26,
+        "floorPx": 28,
+        "seconds": 3.494,
+        "elements": [
+          {
+            "selector": "span.badge",
+            "text": "demonstrated",
+            "fontPx": 26,
+            "time": 15.973,
+            "seconds": 3.494
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"…processed 2M transactions/day …reduced latency by 40%\" (8 words) is on screen 1.83 s (±0.01 s), under its 2.17 s floor: hold it about 0.5 s + 0.3 s a word (2.90 s here) before it leaves or changes; see references/motion.md.",
+        "text": "…processed 2M transactions/day …reduced latency by 40%",
+        "selector": "#evidence-snippet",
+        "dataAttributes": {},
+        "sourceFile": "compositions/evidence.html",
+        "bbox": {
+          "x": 401,
+          "y": 562.24,
+          "width": 605.5,
+          "height": 99.19000000000005
+        },
+        "time": 17.572,
+        "words": 8,
+        "seconds": 1.833,
+        "floorSeconds": 2.175,
+        "measured": [
+          {
+            "time": 17.221,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.345,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.47,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.595,
+            "opacity": 0.58,
+            "heightPx": 99
+          },
+          {
+            "time": 17.72,
+            "opacity": 0.92,
+            "heightPx": 99
+          },
+          {
+            "time": 17.845,
+            "opacity": 0.99,
+            "heightPx": 99
+          },
+          {
+            "time": 17.969,
+            "opacity": 1,
+            "heightPx": 99
+          },
+          {
+            "time": 18.968,
+            "opacity": 1,
+            "heightPx": 99
+          },
+          {
+            "time": 19.092,
+            "opacity": 1,
+            "heightPx": 99
+          },
+          {
+            "time": 19.217,
+            "opacity": 0.98,
+            "heightPx": 99
+          },
+          {
+            "time": 19.342,
+            "opacity": 0.71,
+            "heightPx": 99
+          },
+          {
+            "time": 19.467,
+            "opacity": 0.16,
+            "heightPx": 99
+          },
+          {
+            "time": 19.592,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.716,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 188
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": true,
+    "files": [
+      ".hyperframes/artifacts/snapshots/587ebff5-048a-4291-be9b-999764918d2b/frame-00-at-1.3s.png",
+      ".hyperframes/artifacts/snapshots/587ebff5-048a-4291-be9b-999764918d2b/frame-01-at-6.5s.png",
+      ".hyperframes/artifacts/snapshots/587ebff5-048a-4291-be9b-999764918d2b/frame-02-at-11.7s.png",
+      ".hyperframes/artifacts/snapshots/587ebff5-048a-4291-be9b-999764918d2b/frame-03-at-16.9s.png",
+      ".hyperframes/artifacts/snapshots/587ebff5-048a-4291-be9b-999764918d2b/frame-04-at-22.2s.png"
+    ],
+    "times": [
+      1.303,
+      6.517,
+      11.73,
+      16.943,
+      22.157
+    ],
+    "findingFiles": [
+      "/home/deepansh/hirerank/brag-output/composition/.hyperframes/artifacts/snapshots/587ebff5-048a-4291-be9b-999764918d2b/finding-00-text_occluded.png"
+    ]
+  }
+}

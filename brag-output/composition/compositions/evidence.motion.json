@@ -1,0 +1,11 @@
+{
+  "duration": 4.93,
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#evidence-card", "bySec": 0.9 },
+    { "kind": "appearsBy", "selector": "#evidence-skill", "bySec": 1.1 },
+    { "kind": "appearsBy", "selector": "#snip-a", "bySec": 2.4 },
+    { "kind": "appearsBy", "selector": "#snip-b", "bySec": 3.5 },
+    { "kind": "before", "a": "#evidence-skill", "b": "#evidence-snippet" },
+    { "kind": "staysInFrame", "selector": "#evidence-card" }
+  ]
+}

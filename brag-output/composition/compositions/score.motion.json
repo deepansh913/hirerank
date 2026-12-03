@@ -1,0 +1,10 @@
+{
+  "duration": 5.99,
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#score-panel", "bySec": 0.8 },
+    { "kind": "appearsBy", "selector": "#score-value", "bySec": 0.6 },
+    { "kind": "appearsBy", "selector": "#chips", "bySec": 5.1 },
+    { "kind": "before", "a": "#score-value", "b": "#chips" },
+    { "kind": "staysInFrame", "selector": "#score-panel" }
+  ]
+}

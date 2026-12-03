@@ -1,0 +1,273 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#202329"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#F4F2ED"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#B77B54"},
+    {"id":"color-sage","type":"color","label":"Positive","default":"#858C70"},
+    {"id":"color-slate","type":"color","label":"Muted","default":"#9BA2AD"},
+    {"id":"color-surface","type":"color","label":"Surface","default":"#262A32"},
+    {"id":"color-border","type":"color","label":"Border","default":"#343A46"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Instrument Serif"},
+    {"id":"font-body","type":"string","label":"Body font","default":"Inter"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* HireRank display face — not a bundled Hyperframes family, so it ships
+         with the project (Instrument Serif, italic 400, as the site uses it). */
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: normal;
+        font-weight: 400;
+        src: url("assets/fonts/instrument-serif-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        font-style: italic;
+        font-weight: 400;
+        src: url("assets/fonts/instrument-serif-italic.woff2") format("woff2");
+      }
+
+      :root {
+        --color-ground: #202329;
+        --color-ink: #f4f2ed;
+        --color-accent: #b77b54;
+        --color-sage: #858c70;
+        --color-slate: #9ba2ad;
+        --color-surface: #262a32;
+        --color-surface-2: #2c313b;
+        --color-border: #343a46;
+        --font-display: "Instrument Serif";
+        --font-body: "Inter";
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-ground);
+      }
+      #root {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        font-family: var(--font-body);
+        color: var(--color-ink);
+      }
+
+      /* ── The site's hero ground: graphite + mesh blobs + hairline grid ── */
+      #bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background: var(--color-ground);
+      }
+      #bg-mesh {
+        position: absolute;
+        inset: 0;
+      }
+      #bg-mesh-copper {
+        position: absolute;
+        top: -18rem;
+        left: -12rem;
+        width: 46rem;
+        height: 46rem;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(183, 123, 84, 0.45), transparent 65%);
+        filter: blur(90px);
+        opacity: 0.5;
+      }
+      #bg-mesh-sage {
+        position: absolute;
+        bottom: -20rem;
+        right: -10rem;
+        width: 46rem;
+        height: 46rem;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(133, 140, 112, 0.35), transparent 65%);
+        filter: blur(90px);
+        opacity: 0.5;
+      }
+      #bg-grid {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="23.46"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Shared ground for every scene: the landing hero's mesh + grid. -->
+      <div id="bg" data-track-index="0">
+        <div id="bg-mesh">
+          <div id="bg-mesh-copper"></div>
+          <div id="bg-mesh-sage"></div>
+        </div>
+        <svg id="bg-grid" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="gridpat" width="44" height="44" patternUnits="userSpaceOnUse">
+              <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#343a46" stroke-opacity="0.35" stroke-width="1" />
+            </pattern>
+            <radialGradient id="gridfade" cx="50%" cy="50%" r="60%">
+              <stop offset="30%" stop-color="#fff" stop-opacity="1" />
+              <stop offset="75%" stop-color="#fff" stop-opacity="0" />
+            </radialGradient>
+            <mask id="gridmask">
+              <rect width="1920" height="1080" fill="url(#gridfade)" />
+            </mask>
+          </defs>
+          <rect width="1920" height="1080" fill="url(#gridpat)" mask="url(#gridmask)" />
+        </svg>
+      </div>
+
+      <div
+        id="scene-hook"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook.html"
+        data-start="0"
+        data-duration="4.39"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene-engine"
+        data-composition-id="engine"
+        data-composition-src="compositions/engine.html"
+        data-start="4.39"
+        data-duration="4.35"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene-score"
+        data-composition-id="score"
+        data-composition-src="compositions/score.html"
+        data-start="8.74"
+        data-duration="5.99"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene-evidence"
+        data-composition-id="evidence"
+        data-composition-src="compositions/evidence.html"
+        data-start="14.73"
+        data-duration="4.93"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene-outro"
+        data-composition-id="outro"
+        data-composition-src="compositions/outro.html"
+        data-start="19.66"
+        data-duration="3.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- Music bed: own lane, low, fades in and out. -->
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="23.46"
+        data-track-index="10"
+        data-volume="0.32"
+        data-fade-in="0.6"
+        data-fade-out="1.2"
+        src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"
+      ></audio>
+
+      <!-- Four effects, one lane each, none overlapping. -->
+      <audio
+        id="sfx-click"
+        data-start="7.64"
+        data-duration="0.05"
+        data-track-index="11"
+        data-volume="0.7"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+      <audio
+        id="sfx-score"
+        data-start="8.74"
+        data-duration="0.19"
+        data-track-index="12"
+        data-volume="0.75"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-chips"
+        data-start="13.11"
+        data-duration="0.65"
+        data-track-index="13"
+        data-volume="0.55"
+        src="assets/sfx/casino/card-slide-1.ogg"
+      ></audio>
+      <audio
+        id="sfx-logo"
+        data-start="19.66"
+        data-duration="1.5"
+        data-track-index="14"
+        data-volume="0.7"
+        src="assets/sfx/impact/impactBell_heavy_000.ogg"
+      ></audio>
+    </div>
+
+    <script>
+      // Per-frame music energy, pre-extracted from the bed (30 fps, 8 bands) and
+      // sampled every 0.25 s: [time, rms, bass, treble]. Used for the subtle
+      // audio-reactive breathing of the copper mesh glow.
+      var AUDIO_CURVE = [[0.0,0.3364,0.1986,0.023],[0.25,0.2387,0.0462,0.0623],[0.5,0.0733,0.0269,0.0577],[0.75,0.036,0.008,0.0074],[1.0,0.2321,0.0392,0.2701],[1.25,0.2442,0.0196,0.0193],[1.5,0.311,0.0286,0.0708],[1.75,0.2358,0.0098,0.0441],[2.0,0.1987,0.0008,0.0077],[2.25,0.1797,0.0131,0.0053],[2.5,0.2193,0.0077,0.0088],[2.75,0.353,0.0123,0.287],[3.0,0.369,0.1269,0.0396],[3.25,0.1231,0.0069,0.0134],[3.5,0.2075,0.0099,0.0074],[3.75,0.2456,0.0013,0.0022],[4.0,0.2283,0.0019,0.011],[4.25,0.1282,0.0011,0.0112],[4.5,0.349,0.1913,0.0342],[4.75,0.0796,0.023,0.0323],[5.0,0.2918,0.0134,0.0709],[5.25,0.109,0.0863,0.0054],[5.5,0.0574,0.0261,0.0204],[5.75,0.1091,0.0215,0.0578],[6.0,0.3482,0.0153,0.3066],[6.25,0.2423,0.017,0.0347],[6.5,0.0958,0.004,0.019],[6.75,0.2275,0.0115,0.0043],[7.0,0.183,0.0037,0.0046],[7.25,0.0665,0.0008,0.0095],[7.5,0.3248,0.093,0.31],[7.75,0.0374,0.0055,0.0135],[8.0,0.0654,0.01,0.0195],[8.25,0.2205,0.0021,0.0617],[8.5,0.2593,0.0022,0.0205],[8.75,0.736,0.4781,0.12],[9.0,0.3075,0.249,0.0312],[9.25,0.6593,0.476,0.3639],[9.5,0.2313,0.2384,0.0175],[9.75,0.2963,0.2208,0.2931],[10.0,0.3851,0.275,0.0199],[10.25,0.3111,0.2239,0.0125],[10.5,0.274,0.1764,0.0215],[10.75,0.3866,0.2238,0.0343],[11.0,0.3051,0.2503,0.0456],[11.25,0.2553,0.1742,0.0199],[11.5,0.5586,0.4113,0.1774],[11.75,0.4588,0.206,0.0624],[12.0,0.6719,0.4891,0.129],[12.25,0.2735,0.2029,0.0258],[12.5,0.2921,0.179,0.1048],[12.75,0.3011,0.1661,0.0183],[13.0,0.2749,0.187,0.0262],[13.25,0.3552,0.2056,0.0211],[13.5,0.3298,0.2759,0.0634],[13.75,0.3086,0.2399,0.0699],[14.0,0.2332,0.2332,0.0281],[14.25,0.3376,0.2586,0.0298],[14.5,0.2187,0.2153,0.0395],[14.75,0.6227,0.3991,0.2482],[15.0,0.3272,0.1176,0.0854],[15.25,0.6681,0.4147,0.2645],[15.5,0.3157,0.1948,0.0539],[15.75,0.272,0.1701,0.0409],[16.0,0.2385,0.1789,0.0733],[16.25,0.3617,0.1937,0.1147],[16.5,0.3744,0.1744,0.1407],[16.75,0.2591,0.1963,0.156],[17.0,0.4634,0.2684,0.1804],[17.25,0.2662,0.0088,0.0364],[17.5,0.7246,0.5455,0.2458],[17.75,0.1763,0.0508,0.135],[18.0,0.7765,0.566,0.4332],[18.25,0.1782,0.0278,0.1203],[18.5,0.2796,0.0158,0.0903],[18.75,0.2464,0.0099,0.0502],[19.0,0.4182,0.2873,0.2252],[19.25,0.316,0.2506,0.0902],[19.5,0.4281,0.2858,0.3261],[19.75,0.3642,0.2465,0.0822],[20.0,0.2082,0.0264,0.0266],[20.25,0.3805,0.1929,0.1613],[20.5,0.5473,0.4131,0.073],[20.75,0.7597,0.615,0.2389],[21.0,0.5685,0.3225,0.1534],[21.25,0.6974,0.4709,0.3684],[21.5,0.4366,0.3049,0.0541],[21.75,0.4811,0.3057,0.0876],[22.0,0.4466,0.3768,0.049],[22.25,0.181,0.0092,0.0452],[22.5,0.1815,0.0265,0.13],[22.75,0.1245,0.0931,0.0677],[23.0,0.3043,0.1934,0.0685],[23.25,0.4662,0.3473,0.2239]];
+
+      var tl = gsap.timeline({ paused: true });
+
+      // Audio-reactive ground: the copper mesh glow breathes 3-6% with the bed.
+      // Build-time tweens, so every frame is a pure function of timeline time.
+      (function () {
+        var glow = document.getElementById("bg-mesh-copper");
+        if (!glow || typeof AUDIO_CURVE === "undefined") return;
+        var base = 0.5;
+        for (var i = 0; i < AUDIO_CURVE.length - 1; i++) {
+          var t = AUDIO_CURVE[i][0];
+          var energy = AUDIO_CURVE[i][1];
+          glow && tl.to(
+            glow,
+            { opacity: base + energy * 0.14, duration: 0.25, ease: "none" },
+            t,
+          );
+        }
+      })();
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

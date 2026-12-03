@@ -271,6 +271,20 @@ scripts/                # load-env helper, pdf extraction check
 storage/resumes/        # uploaded resume files (git-ignored)
 ```
 
+## Visual guide
+
+New to the codebase? Four animated diagrams explain the structure, the request
+lifecycle, the AI streaming design, and the folder-name analogy.
+
+```bash
+# open in a browser
+xdg-open docs/visual-guide/index.html      # Linux
+start docs/visual-guide/index.html         # Windows / WSL
+```
+
+See [`docs/visual-guide/README.md`](docs/visual-guide/README.md) for what each
+diagram covers and how the GIFs were rendered.
+
 ## Testing
 
 ```bash

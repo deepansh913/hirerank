@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>4 · The Hotel Analogy — the mental model that makes it click</title>
+<style>
+  :root{
+    --bg:#202329; --surface:#2A2D35; --surface2:#31353F; --line:#3B404B;
+    --fg:#F4F2ED; --muted:#9BA1AC; --dim:#6E747F;
+    --copper:#B77B54; --copper-lt:#D9A57F; --sage:#7C9082;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--fg);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+  .stage{width:1280px;height:800px;padding:34px 44px 26px;position:relative;overflow:hidden}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);
+    font-weight:700;margin-bottom:9px}
+  h1{font-size:35px;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--copper-lt)}
+  .sub{margin-top:9px;font-size:14.5px;color:var(--muted);max-width:900px;line-height:1.5}
+
+  .map{display:grid;grid-template-columns:1fr 92px 1fr;gap:0;margin-top:22px;align-items:start}
+  .colhd{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--dim);
+    padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .colhd.r{color:var(--copper)}
+
+  .row{display:flex;align-items:center;gap:10px;height:50px;
+    opacity:0;animation:rise .45s ease-out forwards}
+  @keyframes rise{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  .row.r{animation-name:riseR}
+  @keyframes riseR{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+
+  .row .em{font-size:20px;width:30px;text-align:center;flex:none}
+  .row .tx{font-size:13.5px;line-height:1.35}
+  .row .tx small{display:block;font-size:11px;color:var(--dim);margin-top:1px}
+  .row.r .tx{font-family:ui-monospace,"Cascadia Code",monospace;font-size:12.5px;color:var(--copper-lt)}
+  .row.r .tx small{font-family:"Inter",sans-serif;color:var(--muted)}
+
+  .mid{position:relative;height:454px}
+  .mid svg{position:absolute;inset:0;width:100%;height:100%}
+  .mid path{fill:none;stroke:var(--copper);stroke-width:1.6;opacity:.75;
+    stroke-dasharray:200;stroke-dashoffset:200;
+    animation:draw .7s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  .r1{animation-delay:.10s} .r2{animation-delay:.20s} .r3{animation-delay:.30s}
+  .r4{animation-delay:.40s} .r5{animation-delay:.50s} .r6{animation-delay:.60s}
+  .r7{animation-delay:.70s} .r8{animation-delay:.80s} .r9{animation-delay:.90s}
+
+  .note{margin-top:16px;border:1px solid var(--line);border-left:3px solid var(--sage);
+    border-radius:10px;background:var(--surface);padding:13px 16px;
+    opacity:0;animation:rise .5s ease-out 1.15s forwards}
+  .note b{color:var(--sage)}
+  .note p{font-size:13px;color:var(--muted);line-height:1.55;margin-top:4px}
+  .note code{font-family:ui-monospace,monospace;font-size:12px;color:var(--copper-lt)}
+
+  .foot{position:absolute;left:44px;right:44px;bottom:12px;display:flex;
+    justify-content:space-between;font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="kicker">HireRank · Visual Guide 04</div>
+  <h1>If HireRank were a <em>hotel</em></h1>
+  <p class="sub">You already understand hotels. Map the hotel onto the codebase once, and every
+     unfamiliar filename becomes obvious.</p>
+
+  <div class="map">
+    <!-- LEFT: hotel -->
+    <div>
+      <div class="colhd">IN A HOTEL</div>
+      <div class="row r1"><span class="em">🚪</span><span class="tx">A room with a street address<small>Room 402, you can walk straight to it</small></span></div>
+      <div class="row r2"><span class="em">🧱</span><span class="tx">The shared walls & ceiling of a floor<small>Every room on floor 4 looks the same</small></span></div>
+      <div class="row r3"><span class="em">⏳</span><span class="tx">The "please wait" curtain<small>Room is being cleaned</small></span></div>
+      <div class="row r4"><span class="em">🚨</span><span class="tx">The fire exit<small>Used only when something goes wrong</small></span></div>
+      <div class="row r5"><span class="em">🛎️</span><span class="tx">The bell desk<small>You hand over a request; staff do the work</small></span></div>
+      <div class="row r6"><span class="em">🧰</span><span class="tx">The maintenance toolbox<small>Generic tools, used in every room</small></span></div>
+      <div class="row r7"><span class="em">👔</span><span class="tx">The back-office specialists<small>They decide things; you never see them</small></span></div>
+      <div class="row r8"><span class="em">🗄️</span><span class="tx">The records office<small>Every guest's file, kept in order</small></span></div>
+      <div class="row r9"><span class="em">🔍</span><span class="tx">The quality inspector<small>Checks the rooms before guests arrive</small></span></div>
+    </div>
+
+    <!-- MIDDLE: connectors -->
+    <div class="mid">
+      <svg viewBox="0 0 92 454" preserveAspectRatio="none">
+        <path d="M2,25 C46,25 46,25 90,25"  style="animation-delay:.15s"/>
+        <path d="M2,75 C46,75 46,75 90,75"  style="animation-delay:.25s"/>
+        <path d="M2,125 C46,125 46,125 90,125" style="animation-delay:.35s"/>
+        <path d="M2,175 C46,175 46,175 90,175" style="animation-delay:.45s"/>
+        <path d="M2,225 C46,225 46,225 90,225" style="animation-delay:.55s"/>
+        <path d="M2,275 C46,275 46,275 90,275" style="animation-delay:.65s"/>
+        <path d="M2,325 C46,325 46,325 90,325" style="animation-delay:.75s"/>
+        <path d="M2,375 C46,375 46,375 90,375" style="animation-delay:.85s"/>
+        <path d="M2,425 C46,425 46,425 90,425" style="animation-delay:.95s"/>
+      </svg>
+    </div>
+
+    <!-- RIGHT: code -->
+    <div>
+      <div class="colhd r">IN YOUR CODEBASE</div>
+      <div class="row r r1"><span class="tx">page.tsx<small>The folder path IS the web address</small></span></div>
+      <div class="row r r2"><span class="tx">layout.tsx<small>Nav & shell wrapped around every page</small></span></div>
+      <div class="row r r3"><span class="tx">loading.tsx<small>The skeleton shown while data loads</small></span></div>
+      <div class="row r r4"><span class="tx">error.tsx<small>Catches crashes instead of a blank screen</small></span></div>
+      <div class="row r r5"><span class="tx">src/actions/<small>Server Actions — run on the server only</small></span></div>
+      <div class="row r r6"><span class="tx">src/lib/<small>auth, db, validation, types, utils</small></span></div>
+      <div class="row r r7"><span class="tx">src/services/<small>ranking, roadmap, assistant, ats</small></span></div>
+      <div class="row r r8"><span class="tx">prisma/<small>schema.prisma + migrations + seed</small></span></div>
+      <div class="row r r9"><span class="tx">tests/<small>220 tests across unit + integration</small></span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Where the analogy stops being exact</b>
+    <p>A hotel room is a physical place; a Next.js folder is a <em>name</em>. There is no building —
+      <code>src/app/candidate/roadmaps/page.tsx</code> is just a file whose position in the folder
+      tree decides its URL. Everything else about the analogy holds.</p>
+  </div>
+
+  <div class="foot"><span>HireRank — AI career & recruitment ecosystem</span><span>04 / 04</span></div>
+</div>
+
+<script>
+  var p = new URLSearchParams(location.search);
+  if (p.has('t')) {
+    var t = parseFloat(p.get('t'));
+    document.getAnimations().forEach(function(a){ a.pause(); a.currentTime = t; });
+  }
+</script>
+</body>
+</html>

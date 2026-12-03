@@ -1,51 +1,32 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireCandidateProfile, AuthError } from "@/lib/auth/guards";
-import {
-  RoadmapServiceError,
-  createManualRoadmap,
-  createRoadmapFromJob,
-  updateTaskStatus,
-  regenerateRoadmap,
-  archiveRoadmap,
-  deleteRoadmap,
-} from "@/services/roadmap/service";
+import { apiDelete, apiPost } from "@/lib/api-client";
+
+/**
+ * Roadmap mutations. These used to call `src/services/roadmap/**` directly;
+ * they now call the Render API, which runs the same service code. The exported
+ * signatures are unchanged, so every component that imports them keeps working.
+ *
+ * `revalidatePath` still runs here so the Next.js page cache refreshes after a
+ * successful mutation — that part of the render pipeline stays on Vercel.
+ */
 
 type ActionResult<T = unknown> = ({ ok: true } & T) | { ok: false; error: string; code?: string };
 
-function handleError(err: unknown): { ok: false; error: string; code?: string } {
-  if (err instanceof RoadmapServiceError) {
-    return { ok: false, error: err.message, code: err.code };
-  }
-  if (err instanceof AuthError) {
-    return { ok: false, error: "Sign in required." };
-  }
-  console.error("[roadmap action]", err);
-  return { ok: false, error: "Something went wrong. Please try again." };
-}
-
 export async function createManualRoadmapAction(input: { targetRole: string }): Promise<ActionResult<{ roadmapId: string }>> {
-  try {
-    const { candidateId } = await requireCandidateProfile();
-    const roadmap = await createManualRoadmap(candidateId, input.targetRole);
-    revalidatePath("/candidate/roadmaps");
-    return { ok: true, roadmapId: roadmap.id };
-  } catch (err) {
-    return handleError(err);
-  }
+  const result = await apiPost<ActionResult<{ roadmapId: string }>>("/api/roadmaps", { targetRole: input.targetRole });
+  if (result.ok) revalidatePath("/candidate/roadmaps");
+  return result;
 }
 
 export async function prepareForJobAction(jobId: string): Promise<ActionResult<{ roadmapId: string }>> {
-  try {
-    const { candidateId } = await requireCandidateProfile();
-    const roadmap = await createRoadmapFromJob(candidateId, jobId);
+  const result = await apiPost<ActionResult<{ roadmapId: string }>>("/api/roadmaps/from-job", { jobId });
+  if (result.ok) {
     revalidatePath("/candidate/roadmaps");
     revalidatePath(`/candidate/jobs/${jobId}`);
-    return { ok: true, roadmapId: roadmap.id };
-  } catch (err) {
-    return handleError(err);
   }
+  return result;
 }
 
 export async function updateTaskStatusAction(
@@ -53,46 +34,31 @@ export async function updateTaskStatusAction(
   taskKey: string,
   status: string,
 ): Promise<ActionResult<{ percent: number; roadmapStatus: string }>> {
-  try {
-    const { candidateId } = await requireCandidateProfile();
-    const result = await updateTaskStatus(candidateId, roadmapId, taskKey, status);
+  const result = await apiPost<ActionResult<{ percent: number; roadmapStatus: string }>>(
+    `/api/roadmaps/${roadmapId}/tasks`,
+    { taskKey, status },
+  );
+  if (result.ok) {
     revalidatePath(`/candidate/roadmaps/${roadmapId}`);
     revalidatePath("/candidate/roadmaps");
-    return { ok: true, percent: result.percent, roadmapStatus: result.roadmapStatus };
-  } catch (err) {
-    return handleError(err);
   }
+  return result;
 }
 
 export async function regenerateRoadmapAction(roadmapId: string): Promise<ActionResult<{ roadmapId: string }>> {
-  try {
-    const { candidateId } = await requireCandidateProfile();
-    const roadmap = await regenerateRoadmap(candidateId, roadmapId);
-    revalidatePath("/candidate/roadmaps");
-    return { ok: true, roadmapId: roadmap.id };
-  } catch (err) {
-    return handleError(err);
-  }
+  const result = await apiPost<ActionResult<{ roadmapId: string }>>(`/api/roadmaps/${roadmapId}/regenerate`);
+  if (result.ok) revalidatePath("/candidate/roadmaps");
+  return result;
 }
 
 export async function archiveRoadmapAction(roadmapId: string): Promise<ActionResult> {
-  try {
-    const { candidateId } = await requireCandidateProfile();
-    await archiveRoadmap(candidateId, roadmapId);
-    revalidatePath("/candidate/roadmaps");
-    return { ok: true };
-  } catch (err) {
-    return handleError(err);
-  }
+  const result = await apiPost<ActionResult>(`/api/roadmaps/${roadmapId}/archive`);
+  if (result.ok) revalidatePath("/candidate/roadmaps");
+  return result;
 }
 
 export async function deleteRoadmapAction(roadmapId: string): Promise<ActionResult> {
-  try {
-    const { candidateId } = await requireCandidateProfile();
-    await deleteRoadmap(candidateId, roadmapId);
-    revalidatePath("/candidate/roadmaps");
-    return { ok: true };
-  } catch (err) {
-    return handleError(err);
-  }
+  const result = await apiDelete<ActionResult>(`/api/roadmaps/${roadmapId}`);
+  if (result.ok) revalidatePath("/candidate/roadmaps");
+  return result;
 }

@@ -1,0 +1,11 @@
+{
+  "duration": 4.35,
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#engine-panel", "bySec": 0.9 },
+    { "kind": "appearsBy", "selector": "#compute-btn", "bySec": 1.4 },
+    { "kind": "appearsBy", "selector": "#cursor", "bySec": 2.0 },
+    { "kind": "before", "a": "#compute-btn", "b": "#cursor" },
+    { "kind": "staysInFrame", "selector": "#cursor" },
+    { "kind": "staysInFrame", "selector": "#engine-panel" }
+  ]
+}

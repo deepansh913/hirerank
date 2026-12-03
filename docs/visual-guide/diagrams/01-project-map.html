@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1 · Where Everything Lives — HireRank Project Map</title>
+<style>
+  :root{
+    --bg:#202329; --surface:#2A2D35; --surface2:#31353F; --line:#3B404B;
+    --fg:#F4F2ED; --muted:#9BA1AC; --dim:#6E747F;
+    --copper:#B77B54; --copper-lt:#D9A57F;
+    --sage:#7C9082; --slate:#7B93B8; --tan:#B39B76; --plum:#9B8AB5; --terra:#C97B66;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--fg);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;}
+  .stage{width:1280px;height:800px;padding:38px 44px 30px;position:relative;overflow:hidden}
+
+  /* ── header ── */
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);
+    font-weight:700;margin-bottom:10px}
+  h1{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  h1 em{font-style:normal;color:var(--copper-lt)}
+  .sub{margin-top:10px;font-size:15px;color:var(--muted);max-width:860px;line-height:1.5}
+
+  /* ── grid of zones ── */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+  .zone{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:16px 17px 15px;position:relative;overflow:hidden;
+    opacity:0;transform:translateY(18px);
+    animation:rise .55s cubic-bezier(.2,.8,.3,1) forwards}
+  .zone::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+  .zone .ic{font-size:22px;line-height:1}
+  .zone h2{font-size:16px;font-weight:700;margin-top:8px;display:flex;align-items:center;gap:8px}
+  .zone h2 code{font-family:ui-monospace,"Cascadia Code",monospace;font-size:13px;
+    color:var(--c);background:rgba(255,255,255,.05);padding:2px 7px;border-radius:5px}
+  .zone .role{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:34px}
+  .zone ul{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:4px}
+  .zone li{font-size:12px;color:var(--fg);opacity:.86;padding-left:14px;position:relative;line-height:1.35}
+  .zone li::before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;
+    border-radius:50%;background:var(--c)}
+  .zone li b{color:var(--c);font-weight:600}
+
+  .z1{--c:var(--copper);  animation-delay:.15s}
+  .z2{--c:var(--sage);    animation-delay:.30s}
+  .z3{--c:var(--slate);   animation-delay:.45s}
+  .z4{--c:var(--tan);     animation-delay:.60s}
+  .z5{--c:var(--plum);    animation-delay:.75s}
+  .z6{--c:var(--terra);   animation-delay:.90s}
+
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+  /* ── golden rule strip ── */
+  .rule{margin-top:22px;border:1px dashed var(--copper);border-radius:12px;
+    padding:14px 18px;display:flex;align-items:center;gap:18px;
+    background:rgba(183,123,84,.07);opacity:0;animation:rise .5s ease-out 1.15s forwards}
+  .rule .tag{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--bg);
+    background:var(--copper);padding:5px 10px;border-radius:6px;white-space:nowrap}
+  .rule .txt{font-size:14.5px;line-height:1.45}
+  .rule .txt code{font-family:ui-monospace,monospace;font-size:13.5px;color:var(--copper-lt)}
+  .rule .arrow{color:var(--copper);font-weight:800}
+
+  /* sweep highlight */
+  .sweep{position:absolute;left:-30%;top:0;bottom:0;width:26%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(217,165,127,.10),transparent);
+    animation:sweep 3.2s ease-in-out 1.6s infinite}
+  @keyframes sweep{0%{left:-30%}55%,100%{left:115%}}
+
+  .foot{position:absolute;left:44px;right:44px;bottom:16px;display:flex;
+    justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="sweep"></div>
+
+  <div class="kicker">HireRank · Visual Guide 01</div>
+  <h1>Where everything lives — <em>the six zones</em></h1>
+  <p class="sub">A Next.js project is not 180 random files. It is six neighbourhoods, and every file
+     belongs to exactly one of them. Learn the neighbourhoods and you can find anything.</p>
+
+  <div class="grid">
+
+    <div class="zone z1">
+      <div class="ic">🚪</div>
+      <h2>The rooms <code>src/app/</code></h2>
+      <div class="role">One folder = one web address. <b>page.tsx</b> is the door.</div>
+      <ul>
+        <li><b>page.tsx</b> — the visible page</li>
+        <li><b>layout.tsx</b> — shared walls & nav</li>
+        <li><b>loading.tsx</b> — the "please wait" curtain</li>
+        <li><b>error.tsx</b> — the fire exit</li>
+        <li><b>route.ts</b> — API hatch (no UI)</li>
+      </ul>
+    </div>
+
+    <div class="zone z2">
+      <div class="ic">🪑</div>
+      <h2>The furniture <code>src/components/</code></h2>
+      <div class="role">Reusable pieces moved between rooms. Built from <b>ui/</b> primitives.</div>
+      <ul>
+        <li><b>ui/</b> — button, card, input, badge</li>
+        <li><b>layout/</b> — nav, theme, user menu</li>
+        <li><b>candidate/</b> — roadmaps, resume, ATS</li>
+        <li><b>hr/</b> — job form, pipeline, AI tools</li>
+        <li><b>assistant/</b> — the Copilot chat</li>
+      </ul>
+    </div>
+
+    <div class="zone z3">
+      <div class="ic">🧠</div>
+      <h2>The specialists <code>src/services/</code></h2>
+      <div class="role">Where decisions are made. No UI here — pure logic, easy to test.</div>
+      <ul>
+        <li><b>ranking/</b> — scores a resume 0–100</li>
+        <li><b>assistant/</b> — picks Gemini or Ollama</li>
+        <li><b>roadmap/</b> — builds career plans</li>
+        <li><b>ats/</b> — 100-point resume audit</li>
+        <li><b>resume/</b> — parses PDF & DOCX</li>
+      </ul>
+    </div>
+
+    <div class="zone z4">
+      <div class="ic">🧰</div>
+      <h2>The toolbox <code>src/lib/</code></h2>
+      <div class="role">Generic helpers. Knows nothing about jobs or resumes.</div>
+      <ul>
+        <li><b>auth/</b> — session, password, guards</li>
+        <li><b>db/</b> — the database connection</li>
+        <li><b>validation/</b> — Zod form schemas</li>
+        <li><b>security/</b> — rate limit, CSV escape</li>
+        <li><b>types.ts</b> — every shared shape</li>
+      </ul>
+    </div>
+
+    <div class="zone z5">
+      <div class="ic">🗄️</div>
+      <h2>The records office <code>prisma/</code></h2>
+      <div class="role">The database blueprint and the data itself.</div>
+      <ul>
+        <li><b>schema.prisma</b> — every table & link</li>
+        <li><b>migrations/</b> — versioned changes</li>
+        <li><b>seed.ts</b> — realistic demo data</li>
+        <li><b>dev.db</b> — the local database file</li>
+      </ul>
+    </div>
+
+    <div class="zone z6">
+      <div class="ic">🔍</div>
+      <h2>The inspector <code>tests/</code></h2>
+      <div class="role">Proves the code works <i>before</i> a human clicks anything.</div>
+      <ul>
+        <li><b>unit/</b> — one function at a time</li>
+        <li><b>integration/</b> — whole user flows</li>
+        <li><b>helpers.ts</b> — resets the DB</li>
+        <li><b>220 tests</b> across 17 files</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="rule">
+    <span class="tag">THE GOLDEN RULE</span>
+    <span class="txt">The folder path <em>is</em> the web address.
+      <code>src/app/candidate/roadmaps/page.tsx</code>
+      <span class="arrow">→</span> <code>/candidate/roadmaps</code></span>
+  </div>
+
+  <div class="foot"><span>HireRank — AI career & recruitment ecosystem</span><span>01 / 04</span></div>
+</div>
+
+<script>
+  // Deterministic frame capture: open with ?t=1234 to freeze every CSS
+  // animation at exactly 1234 ms. Without ?t the diagram just plays.
+  var p = new URLSearchParams(location.search);
+  if (p.has('t')) {
+    var t = parseFloat(p.get('t'));
+    document.getAnimations().forEach(function(a){ a.pause(); a.currentTime = t; });
+  }
+</script>
+</body>
+</html>

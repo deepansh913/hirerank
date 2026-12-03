@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2 · The Request Lifecycle — how one click becomes a result</title>
+<style>
+  :root{
+    --bg:#202329; --surface:#2A2D35; --surface2:#31353F; --line:#3B404B;
+    --fg:#F4F2ED; --muted:#9BA1AC; --dim:#6E747F;
+    --copper:#B77B54; --copper-lt:#D9A57F;
+    --sage:#7C9082; --slate:#7B93B8; --plum:#9B8AB5; --terra:#C97B66; --tan:#B39B76;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--fg);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+  .stage{width:1280px;height:800px;padding:36px 44px 28px;position:relative;overflow:hidden}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);
+    font-weight:700;margin-bottom:9px}
+  h1{font-size:36px;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--copper-lt)}
+  .sub{margin-top:9px;font-size:14.5px;color:var(--muted);max-width:900px;line-height:1.5}
+
+  /* ── the pipeline ── */
+  .track{position:relative;margin-top:30px;height:132px}
+  .rail{position:absolute;left:20px;right:20px;top:31px;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,var(--sage),var(--slate),var(--plum),var(--tan),var(--copper))}
+  .nodes{display:flex;justify-content:space-between;position:relative}
+  .node{width:158px;text-align:center;position:relative}
+  .dot{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--surface2);
+    border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:27px;position:relative;z-index:2;
+    animation:nodePulse 6s ease-in-out infinite;animation-delay:calc(var(--i)*.85s)}
+  .node h3{font-size:13.5px;font-weight:700;margin-top:11px;letter-spacing:-.01em}
+  .node .file{font-family:ui-monospace,"Cascadia Code",monospace;font-size:10.5px;
+    color:var(--dim);margin-top:4px;line-height:1.35;
+    animation:filePulse 6s ease-in-out infinite;animation-delay:calc(var(--i)*.85s)}
+
+  @keyframes nodePulse{
+    0%,14%,100%{border-color:var(--line);background:var(--surface2);transform:scale(1);
+      box-shadow:none}
+    4%,10%{border-color:var(--copper);background:#3A2E26;transform:scale(1.09);
+      box-shadow:0 0 0 6px rgba(183,123,84,.14),0 0 26px rgba(183,123,84,.45)}
+  }
+  @keyframes filePulse{
+    0%,14%,100%{color:var(--dim)}
+    4%,10%{color:var(--copper-lt)}
+  }
+
+  /* travelling packet */
+  .packet{position:absolute;top:23px;left:20px;width:20px;height:20px;border-radius:50%;
+    background:var(--copper-lt);box-shadow:0 0 18px 4px rgba(217,165,127,.75);z-index:3;
+    animation:travel 6s cubic-bezier(.45,.05,.55,.95) infinite}
+  @keyframes travel{
+    0%{left:20px;opacity:0} 3%{opacity:1} 96%{opacity:1} 100%{left:calc(100% - 40px);opacity:0}
+  }
+
+  /* ── detail cards ── */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:26px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:14px 15px;position:relative;overflow:hidden;
+    opacity:0;transform:translateY(14px);animation:rise .5s ease-out forwards}
+  .card .n{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--dim)}
+  .card h4{font-size:14.5px;font-weight:700;margin-top:6px}
+  .card p{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .card code{font-family:ui-monospace,monospace;font-size:11px;color:var(--copper-lt)}
+  .c1{animation-delay:.20s} .c2{animation-delay:.34s}
+  .c3{animation-delay:.48s} .c4{animation-delay:.62s}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+  /* ── the worked example ── */
+  .example{margin-top:20px;border:1px solid var(--line);border-radius:12px;
+    background:linear-gradient(180deg,#262931,#23262D);padding:15px 18px;
+    opacity:0;animation:rise .5s ease-out .8s forwards}
+  .example .lbl{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:var(--copper)}
+  .example .flow{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap}
+  .chip{font-family:ui-monospace,monospace;font-size:11.5px;padding:6px 11px;border-radius:7px;
+    background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+  .chip.k{color:var(--copper-lt);border-color:rgba(183,123,84,.45)}
+  .arw{color:var(--dim);font-size:13px}
+
+  .foot{position:absolute;left:44px;right:44px;bottom:14px;display:flex;
+    justify-content:space-between;font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="kicker">HireRank · Visual Guide 02</div>
+  <h1>One click, <em>seven hand-offs</em></h1>
+  <p class="sub">Every feature in HireRank — roadmaps, the Copilot, the ATS audit, applying for a job —
+     travels the exact same road. Watch the packet move, then read the cards underneath.</p>
+
+  <div class="track">
+    <div class="rail"></div>
+    <div class="packet"></div>
+    <div class="nodes">
+      <div class="node" style="--i:0"><div class="dot">🖱️</div>
+        <h3>You click</h3><div class="file">roadmap-board.tsx</div></div>
+      <div class="node" style="--i:1"><div class="dot">📨</div>
+        <h3>Server Action</h3><div class="file">actions/roadmap.ts</div></div>
+      <div class="node" style="--i:2"><div class="dot">🔒</div>
+        <h3>Auth guard</h3><div class="file">lib/auth/guards.ts</div></div>
+      <div class="node" style="--i:3"><div class="dot">✅</div>
+        <h3>Validation</h3><div class="file">validation/schemas.ts</div></div>
+      <div class="node" style="--i:4"><div class="dot">🧠</div>
+        <h3>Service logic</h3><div class="file">services/roadmap/</div></div>
+      <div class="node" style="--i:5"><div class="dot">💾</div>
+        <h3>Database</h3><div class="file">lib/db/prisma.ts</div></div>
+      <div class="node" style="--i:6"><div class="dot">🖥️</div>
+        <h3>Page renders</h3><div class="file">roadmaps/[id]/page.tsx</div></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card c1"><div class="n">STEPS 1–2 · BROWSER</div>
+      <h4>The component only asks</h4>
+      <p>A <code>.tsx</code> component never touches the database. It calls a
+         <b>Server Action</b> — a function that runs on the server, not in the browser.</p></div>
+    <div class="card c2"><div class="n">STEPS 3–4 · TRUST NOBODY</div>
+      <h4>Guard, then validate</h4>
+      <p><b>Guards</b> answer "are you logged in, and as the right role?".
+         <b>Zod schemas</b> answer "is this data actually valid?" — because a user can send anything.</p></div>
+    <div class="card c3"><div class="n">STEP 5 · THE BRAIN</div>
+      <h4>Services decide</h4>
+      <p>All real logic lives in <code>src/services/</code>: scoring, gap analysis, roadmap
+         generation. No UI code here, which is exactly why it is easy to unit-test.</p></div>
+    <div class="card c4"><div class="n">STEPS 6–7 · ROUND TRIP</div>
+      <h4>Save, then show</h4>
+      <p>Prisma writes to the database described by <code>schema.prisma</code>. The page then
+         re-renders from that saved data — never from a guess.</p></div>
+  </div>
+
+  <div class="example">
+    <div class="lbl">WORKED EXAMPLE · "GENERATE MY ROADMAP"</div>
+    <div class="flow">
+      <span class="chip k">roadmap-board.tsx</span><span class="arw">→</span>
+      <span class="chip">actions/roadmap.ts</span><span class="arw">→</span>
+      <span class="chip">guards.ts</span><span class="arw">→</span>
+      <span class="chip">schemas.ts</span><span class="arw">→</span>
+      <span class="chip k">skill-gap.ts</span><span class="arw">→</span>
+      <span class="chip k">catalog.ts</span><span class="arw">→</span>
+      <span class="chip k">generator.ts</span><span class="arw">→</span>
+      <span class="chip">service.ts</span><span class="arw">→</span>
+      <span class="chip">prisma → DB</span><span class="arw">→</span>
+      <span class="chip k">roadmaps/[id]/page.tsx</span>
+    </div>
+  </div>
+
+  <div class="foot"><span>HireRank — AI career & recruitment ecosystem</span><span>02 / 04</span></div>
+</div>
+
+<script>
+  var p = new URLSearchParams(location.search);
+  if (p.has('t')) {
+    var t = parseFloat(p.get('t'));
+    document.getAnimations().forEach(function(a){ a.pause(); a.currentTime = t; });
+  }
+</script>
+</body>
+</html>

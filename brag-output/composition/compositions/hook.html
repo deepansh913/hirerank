@@ -1,0 +1,154 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: normal;
+      font-weight: 400;
+      src: url("assets/fonts/instrument-serif-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: italic;
+      font-weight: 400;
+      src: url("assets/fonts/instrument-serif-italic.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f4f2ed;
+    }
+    #hook-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #hook-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      text-align: center;
+    }
+    #hook-badge {
+      display: block;
+    }
+    #hook-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 26px;
+      border: 1px solid #343a46;
+      border-radius: 9999px;
+      background: #262a32;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #9ba2ad;
+      white-space: nowrap;
+    }
+    #hook-badge-pill .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #b77b54;
+      flex: none;
+    }
+    #hook-line1,
+    #hook-line2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0 26px;
+      max-width: 1500px;
+    }
+    .word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .wi {
+      display: inline-block;
+      font-size: 74px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: #f4f2ed;
+    }
+    .word.serif .wi {
+      font-family: "Instrument Serif", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 100px;
+      letter-spacing: -0.01em;
+      background: linear-gradient(100deg, #b77b54 0%, #f4f2ed 55%, #858c70 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-stage" class="clip" data-start="0" data-duration="4.39">
+      <div id="hook-inner">
+        <div id="hook-badge" class="clip" data-start="0.25" data-duration="4.14">
+          <span id="hook-badge-pill"><span class="dot"></span><span>Explainable matching · local-first · human-in-the-loop</span></span>
+        </div>
+
+        <div id="hook-line1">
+          <span id="w-hire" class="word clip" data-start="0.45" data-duration="3.94"><span class="wi">Hire</span></span>
+          <span id="w-smarter" class="word clip" data-start="0.517" data-duration="3.873"><span class="wi">smarter</span></span>
+          <span id="w-with" class="word clip" data-start="0.584" data-duration="3.806"><span class="wi">with</span></span>
+          <span id="w-resumes" class="word clip" data-start="0.651" data-duration="3.739"><span class="wi">resumes</span></span>
+          <span id="w-that" class="word clip" data-start="0.718" data-duration="3.672"><span class="wi">that</span></span>
+        </div>
+
+        <div id="hook-line2">
+          <span id="w-explain" class="word serif clip" data-start="0.785" data-duration="3.605"><span class="wi">explain</span></span>
+          <span id="w-themselves" class="word serif clip" data-start="0.852" data-duration="3.538"><span class="wi">themselves</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+
+    var WORDS = [
+      "#hook-line1 .word:nth-of-type(1) .wi",
+      "#hook-line1 .word:nth-of-type(2) .wi",
+      "#hook-line1 .word:nth-of-type(3) .wi",
+      "#hook-line1 .word:nth-of-type(4) .wi",
+      "#hook-line1 .word:nth-of-type(5) .wi",
+      "#hook-line2 .word:nth-of-type(1) .wi",
+      "#hook-line2 .word:nth-of-type(2) .wi",
+    ];
+    var STARTS = [0.45, 0.517, 0.584, 0.651, 0.718, 0.785, 0.852];
+
+    // Per-word arrival: blur 6px -> 0 and opacity 0 -> 1, 0.13 s, 0.067 s apart.
+    WORDS.forEach(function (sel, i) {
+      tl.fromTo(
+        sel,
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out" },
+        STARTS[i],
+      );
+    });
+
+    // Badge settles first, clean and quiet.
+    tl.fromTo(
+      "#hook-badge-pill",
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+      0.25,
+    );
+
+    // Soft crossfade out into the demo panel.
+    tl.to("#hook-stage", { opacity: 0, duration: 0.56, ease: "power2.inOut" }, 3.83);
+
+    window.__timelines["hook"] = tl;
+    tl.seek(0);
+  </script>
+</template>

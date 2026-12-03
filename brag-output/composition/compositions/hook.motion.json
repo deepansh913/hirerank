@@ -1,0 +1,10 @@
+{
+  "duration": 4.39,
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#hook-badge-pill", "bySec": 0.9 },
+    { "kind": "appearsBy", "selector": "#w-hire", "bySec": 0.9 },
+    { "kind": "appearsBy", "selector": "#w-themselves", "bySec": 1.4 },
+    { "kind": "before", "a": "#hook-badge-pill", "b": "#w-themselves" },
+    { "kind": "staysInFrame", "selector": "#hook-inner" }
+  ]
+}

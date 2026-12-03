@@ -1,0 +1,135 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: normal;
+      font-weight: 400;
+      src: url("assets/fonts/instrument-serif-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: italic;
+      font-weight: 400;
+      src: url("assets/fonts/instrument-serif-italic.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f4f2ed;
+    }
+    #outro-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      text-align: center;
+    }
+    #outro-mark {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    /* The copper ring mark, echoing the score ring. */
+    #outro-ring {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex: none;
+    }
+    #outro-ring svg {
+      width: 62px;
+      height: 62px;
+      transform: rotate(-90deg);
+    }
+    #outro-ring .track {
+      fill: none;
+      stroke: #343a46;
+      stroke-width: 7;
+    }
+    #outro-ring .arc {
+      fill: none;
+      stroke: #b77b54;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 195.772 245.044;
+    }
+    #outro-ring .core {
+      position: absolute;
+      inset: 22px;
+      border-radius: 9999px;
+      background: #b77b54;
+    }
+    #outro-word {
+      font-family: "Instrument Serif", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 128px;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      color: #f4f2ed;
+    }
+    #outro-line1 {
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #f4f2ed;
+    }
+    #outro-line2 {
+      font-size: 34px;
+      font-weight: 400;
+      color: #9ba2ad;
+    }
+  </style>
+
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <div id="outro-stage" class="clip" data-start="0" data-duration="3.8">
+      <div id="outro-mark">
+        <span id="outro-ring">
+          <svg viewBox="0 0 62 62" xmlns="http://www.w3.org/2000/svg">
+            <circle class="track" cx="31" cy="31" r="24.5" />
+            <circle class="arc" cx="31" cy="31" r="24.5" />
+          </svg>
+          <span class="core"></span>
+        </span>
+        <span id="outro-word">HireRank</span>
+      </div>
+      <div id="outro-line1">Explainable resume matching.</div>
+      <div id="outro-line2">A human always makes the hiring decision.</div>
+    </div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+
+    // beat-locked: the wordmark lands on the strong cue at 19.66 s (absolute).
+    tl.fromTo(
+      "#outro-mark",
+      { opacity: 0, scale: 0.94, filter: "blur(6px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power3.out" },
+      0.05,
+    );
+
+    // beat-grid: 20.19 s (absolute)
+    tl.fromTo(
+      "#outro-line1",
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      0.53,
+    );
+
+    // beat-grid: 20.75 s (absolute)
+    tl.fromTo(
+      "#outro-line2",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      1.09,
+    );
+
+    window.__timelines["outro"] = tl;
+    tl.seek(0);
+  </script>
+</template>

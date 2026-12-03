@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { getSession, type SessionPayload } from "@/lib/auth/session";
+import { getRequestStore } from "@/lib/request-context";
 import type { Role } from "@/lib/types";
-import { cache } from "react";
 
 export class AuthError extends Error {
   code: "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND";
@@ -13,7 +13,12 @@ export class AuthError extends Error {
 
 // Request-scoped memo: the layout and the page both call requireUser for the
 // same request — without this the user row is fetched twice per page load.
-const requireUserCached = cache(async (expectedRole?: Role): Promise<SessionPayload> => {
+// Memoised through the request store rather than React's `cache()` so the same
+// guards work inside the Express API server, where no React render scope exists.
+const requireUserCached = async (expectedRole?: Role): Promise<SessionPayload> => {
+  const store = getRequestStore();
+  if (store?.user) return store.user;
+
   const session = await getSession();
   if (!session) throw new AuthError("UNAUTHENTICATED", "You must be signed in.");
   if (expectedRole && session.role !== expectedRole) {
@@ -26,8 +31,9 @@ const requireUserCached = cache(async (expectedRole?: Role): Promise<SessionPayl
   });
   if (!user) throw new AuthError("UNAUTHENTICATED", "Account no longer exists.");
   if (user.role !== session.role) throw new AuthError("FORBIDDEN", "Role changed. Please sign in again.");
+  if (store) store.user = session;
   return session;
-});
+};
 
 export function requireUser(expectedRole?: Role): Promise<SessionPayload> {
   return requireUserCached(expectedRole);

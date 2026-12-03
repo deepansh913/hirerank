@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HireRank · Visual Guide — understand your own project</title>
+<style>
+  :root{
+    --bg:#202329; --surface:#2A2D35; --surface2:#31353F; --line:#3B404B;
+    --fg:#F4F2ED; --muted:#9BA1AC; --dim:#6E747F;
+    --copper:#B77B54; --copper-lt:#D9A57F; --sage:#7C9082;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--fg);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.6;padding:48px 32px 80px}
+  .wrap{max-width:1180px;margin:0 auto}
+
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);
+    font-weight:700;margin-bottom:12px}
+  h1{font-size:44px;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+  h1 em{font-style:normal;color:var(--copper-lt)}
+  .lede{margin-top:16px;font-size:17px;color:var(--muted);max-width:760px}
+
+  .how{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .how div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .how b{display:block;font-size:13px;color:var(--copper-lt);margin-bottom:4px}
+  .how span{font-size:13px;color:var(--muted)}
+
+  figure{margin-top:44px;border-top:1px solid var(--line);padding-top:28px}
+  figure h2{font-size:24px;font-weight:800;letter-spacing:-.02em;display:flex;
+    align-items:center;gap:12px}
+  figure h2 .num{font-size:12px;font-weight:800;color:var(--bg);background:var(--copper);
+    border-radius:6px;padding:4px 9px;letter-spacing:.08em}
+  figure .why{margin-top:8px;font-size:14.5px;color:var(--muted);max-width:840px}
+  figure img{width:100%;margin-top:18px;border-radius:12px;border:1px solid var(--line);
+    display:block;background:#1D2026}
+  figcaption{margin-top:10px;font-size:12.5px;color:var(--dim)}
+  .open{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:13px;
+    color:var(--copper-lt);text-decoration:none;border:1px solid rgba(183,123,84,.4);
+    padding:7px 14px;border-radius:8px;transition:.18s}
+  .open:hover{background:rgba(183,123,84,.14)}
+
+  .foot{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;
+    font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">HireRank · Visual Guide</div>
+  <h1>Understand your own project — <em>four pictures</em></h1>
+  <p class="lede">You said you don't yet know what the files are or why they exist.
+     These four animations answer that in order. Watch them top to bottom; each one
+     builds on the last.</p>
+
+  <div class="how">
+    <div><b>1 · The map</b><span>Where every file lives, and what each neighbourhood is for.</span></div>
+    <div><b>2 · The journey</b><span>How one click becomes a saved result, step by step.</span></div>
+    <div><b>3 · The AI</b><span>Why the Copilot feels instant — and the bug it taught us.</span></div>
+    <div><b>4 · The analogy</b><span>The hotel comparison that makes filenames obvious.</span></div>
+  </div>
+
+  <figure>
+    <h2><span class="num">01</span> Where everything lives</h2>
+    <p class="why">A Next.js project is not 180 random files. It is six neighbourhoods, and every
+       file belongs to exactly one of them. Learn the neighbourhoods and you can find anything.</p>
+    <img src="out/gif/01-project-map.gif" alt="Animated map of the six zones of the HireRank project">
+    <figcaption>The six zones: rooms (<code>src/app/</code>), furniture (<code>components/</code>),
+       specialists (<code>services/</code>), toolbox (<code>lib/</code>), records
+       (<code>prisma/</code>), inspector (<code>tests/</code>).</figcaption>
+    <a class="open" href="diagrams/01-project-map.html" target="_blank">Open the live animated version ↗</a>
+  </figure>
+
+  <figure>
+    <h2><span class="num">02</span> One click, seven hand-offs</h2>
+    <p class="why">Every feature — roadmaps, the Copilot, the ATS audit, applying for a job —
+       travels the exact same road. Watch the packet move, then read the cards underneath.</p>
+    <img src="out/gif/02-request-lifecycle.gif" alt="Animated pipeline showing a request travelling through seven stages">
+    <figcaption>Component → Server Action → auth guard → validation → service → database → page.
+       The same chain, every time.</figcaption>
+    <a class="open" href="diagrams/02-request-lifecycle.html" target="_blank">Open the live animated version ↗</a>
+  </figure>
+
+  <figure>
+    <h2><span class="num">03</span> The Career Copilot streams</h2>
+    <p class="why">The Copilot does not send one big answer at the end. It opens a pipe and the words
+       arrive one token at a time — which is why it feels instant instead of frozen.</p>
+    <img src="out/gif/03-ai-copilot-stream.gif" alt="Animated diagram of the AI streaming architecture">
+    <figcaption>Browser → <code>/api/assistant/chat</code> → <code>provider.ts</code> → Gemini →
+       SSE stream back. The bottom cards explain the three design decisions.</figcaption>
+    <a class="open" href="diagrams/03-ai-copilot-stream.html" target="_blank">Open the live animated version ↗</a>
+  </figure>
+
+  <figure>
+    <h2><span class="num">04</span> If HireRank were a hotel</h2>
+    <p class="why">You already understand hotels. Map the hotel onto the codebase once, and every
+       unfamiliar filename becomes obvious.</p>
+    <img src="out/gif/04-hotel-analogy.gif" alt="Animated side-by-side mapping of hotel concepts to codebase files">
+    <figcaption>A room with an address is a <code>page.tsx</code>. The bell desk is
+       <code>src/actions/</code>. The records office is <code>prisma/</code>.</figcaption>
+    <a class="open" href="diagrams/04-hotel-analogy.html" target="_blank">Open the live animated version ↗</a>
+  </figure>
+
+  <div class="foot">
+    HireRank — AI career & recruitment ecosystem · Visual guide generated from the real
+    repository structure · 4 animated diagrams, 1280×800, looping GIF + live HTML
+  </div>
+</div>
+</body>
+</html>

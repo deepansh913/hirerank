@@ -1,0 +1,125 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f4f2ed;
+    }
+    #evidence-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #evidence-card {
+      position: relative;
+      width: 1280px;
+      padding: 48px 52px;
+      border: 1px solid #343a46;
+      border-radius: 18px;
+      background: #262a32;
+      box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+    #evidence-accent {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: #b77b54;
+    }
+    #evidence-head {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9ba2ad;
+    }
+    #evidence-skill {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    #evidence-skill .skill {
+      font-size: 38px;
+      font-weight: 600;
+      color: #f4f2ed;
+    }
+    #evidence-skill .badge {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      border: 1px solid rgba(133, 140, 112, 0.6);
+      background: rgba(133, 140, 112, 0.16);
+      color: #c3c9b4;
+      white-space: nowrap;
+    }
+    #evidence-snippet {
+      margin-top: 26px;
+      padding-left: 26px;
+      border-left: 2px solid #343a46;
+      font-size: 38px;
+      font-style: italic;
+      line-height: 1.4;
+      color: #f4f2ed;
+    }
+    #evidence-snippet .ell {
+      color: #9ba2ad;
+      font-style: normal;
+    }
+  </style>
+
+  <div id="root" data-composition-id="evidence" data-width="1920" data-height="1080">
+    <div id="evidence-stage" class="clip" data-start="0" data-duration="4.93">
+      <div id="evidence-card">
+        <span id="evidence-accent"></span>
+        <div id="evidence-head">Evidence from your resume</div>
+        <div id="evidence-skill">
+          <span class="skill">PostgreSQL</span>
+          <span class="badge">demonstrated</span>
+        </div>
+        <div id="evidence-snippet">
+          <div id="snip-a"><span class="ell">…</span>processed 2M transactions/day</div>
+          <div id="snip-b"><span class="ell">…</span>reduced latency by 40%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var tl = gsap.timeline({ paused: true });
+
+    // The card arrives with the scene's soft crossfade.
+    tl.fromTo(
+      "#evidence-card",
+      { opacity: 0, y: 22 },
+      { opacity: 1, y: 0, duration: 0.56, ease: "power3.out" },
+      0,
+    );
+    tl.fromTo("#evidence-head", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.1);
+    tl.fromTo(
+      "#evidence-skill",
+      { opacity: 0, x: -16 },
+      { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" },
+      0.35,
+    );
+
+    // The receipt arrives in two held lines. The second lands on the strong cue
+    // at 17.47 s (absolute); each line then holds well past its reading floor.
+    tl.fromTo("#snip-a", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.66);
+    tl.fromTo("#snip-b", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.74);
+
+    // Soft crossfade into the end card.
+    tl.to("#evidence-stage", { opacity: 0, duration: 0.56, ease: "power2.inOut" }, 4.37);
+
+    window.__timelines["evidence"] = tl;
+    tl.seek(0);
+  </script>
+</template>

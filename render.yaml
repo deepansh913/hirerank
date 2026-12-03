@@ -1,0 +1,57 @@
+# Render Blueprint for the HireRank API server.
+#
+# This is the "backend" half of the split deployment. The Next.js frontend runs
+# on Vercel and calls this service server-to-server (see src/lib/api-proxy.ts
+# and src/lib/api-client.ts), so the browser never talks to Render directly.
+#
+# Deploy with:  Render Dashboard → New → Blueprint → pick this repo
+# or:           render blueprint apply
+#
+# Secrets are marked `sync: false` so they must be supplied in the dashboard
+# (or via `render env set`) — never commit them.
+
+services:
+  - type: web
+    name: hirerank-backend
+    runtime: node
+    plan: free            # swap to `starter` for always-on (no cold starts)
+    region: singapore     # closest low-latency region for India
+    branch: main
+    # Root directory is intentionally the repo root: package.json and prisma/
+    # both live there, and `server/` is reached by the start command.
+    buildCommand: npm install && npm run build:server
+    startCommand: npm run start:server
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+
+    envVars:
+      # Render provides PORT automatically; documented here for local parity.
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+
+      # ── Required secrets (set these in the dashboard) ──────────────────
+      # Neon Postgres pooled connection string.
+      - key: DATABASE_URL
+        sync: false
+      # MUST be byte-identical to the Vercel value, or sessions will not
+      # validate across the two services.
+      - key: SESSION_SECRET
+        sync: false
+      # Optional: enables the hosted Gemini provider for the Career Copilot.
+      - key: GEMINI_API_KEY
+        sync: false
+
+      # ── Optional configuration ─────────────────────────────────────────
+      # The Vercel origin allowed to call this API directly (CORS safety net).
+      - key: ALLOWED_ORIGIN
+        value: https://hirerank-4.vercel.app
+      - key: SESSION_MAX_AGE
+        value: "604800"
+      - key: MAX_RESUME_SIZE_MB
+        value: "5"
+      # Render's filesystem is ephemeral — set this to a persistent disk path
+      # if you need uploaded resumes to survive a redeploy.
+      - key: RESUME_STORAGE_DIR
+        value: storage/resumes
